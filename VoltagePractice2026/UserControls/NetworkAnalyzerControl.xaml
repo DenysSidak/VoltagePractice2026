@@ -15,50 +15,51 @@
         <StackPanel>
             <TextBlock x:Name="NodeTitle"
                        Text="CEC"
-                       FontSize="18"
+                       FontSize="24"
                        FontWeight="Bold"
                        Foreground="#58AFFF"
-                       Margin="0,0,0,20">
-            </TextBlock>
+                       Margin="0,0,0,20"/>
+            
             <TextBlock Text="АКТИВНА ПОТУЖНІСТЬ"
                        FontSize="11"
                        Foreground="#9AA9BE"
                        HorizontalAlignment="Center"
-                       Margin="0,5,0,0">
-            </TextBlock>
+                       Margin="0,5,0,0"/>
+
             <TextBlock x:Name="PowerText"
                        Text="0.00"
                        FontSize="30"
                        FontWeight="Bold"
                        Foreground="White"
                        HorizontalAlignment="Center"
-                       Margin="0,5,0,20">
-            </TextBlock>
+                       Margin="0,5,0,20"/>
+            
             <Separator Background="#303B4C"></Separator>
+
             <TextBlock Text="СТРУМ (А)"
                        Foreground="#58AFFF"
                        FontWeight="Bold"
-                       Margin="0,15,0,10">
-            </TextBlock>
+                       Margin="0,15,0,0"/>
+
             <TextBlock x:Name="CurrentAText"
                        Text="A: 0.00"
                        Foreground="White"
-                       Margin="0,4">
-            </TextBlock>
+                       Margin="0,4"/>
+
             <TextBlock x:Name="CurrentBText"
                        Text="B: 0.00"
                        Foreground="White"
-                       Margin="0,4">        
-            </TextBlock>
+                       Margin="0,4"/>
+
             <TextBlock x:Name="CurrentCText"
                        Text="C: 0.00"
                        Foreground="White"
-                       Margin="0,4">
-            </TextBlock>
-            <TextBlock Text="НАПРУГА (В)"
+                       Margin="0,4"/>
+
+            <TextBlock Text="ФАЗНА НАПРУГА (В)"
                        Foreground="#58AFFF"
                        FontWeight="Bold"
-                       Margin="0,15,0,10"/>
+                       Margin="0,15,0,0"/>
 
             <TextBlock x:Name="VoltageAText"
                        Text="A-N: 0.00"
@@ -72,6 +73,71 @@
 
             <TextBlock x:Name="VoltageCText"
                        Text="C-N: 0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+            
+            <TextBlock Text="МІЖФАЗНА НАПРУГА (В)"
+                       Foreground="#58AFFF"
+                       FontWeight="Bold"
+                       Margin="0,15,0,0"/>
+
+            <TextBlock x:Name="VoltageABText"
+                       Text="A-B: 0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+
+            <TextBlock x:Name="VoltageBCText"
+                       Text="B-C: 0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+
+            <TextBlock x:Name="VoltageCAText"
+                       Text="C-A: 0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+            
+            <TextBlock Text="ПОТУЖНІСТЬ"
+                       Foreground="#58AFFF"
+                       FontWeight="Bold"
+                       Margin="0,15,0,0"/>
+
+            <TextBlock x:Name="ReactivePowerText"
+                       Text="Реактивна:0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+            
+            <TextBlock x:Name="ApparentPowerText"
+                       Text="Повна:0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+
+            <TextBlock x:Name="PowerFactorText"
+                       Text="Коефіцієнт потужності: 0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+
+            <TextBlock Text="ЧАСТОТА"
+                       Foreground="#58AFFF"
+                       FontWeight="Bold"
+                       Margin="0,15,0,0"/>
+
+            <TextBlock x:Name="FrequencyText"
+                       Text="0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+
+            <TextBlock Text="ЕНЕРГІЯ"
+                       Foreground="#58AFFF"
+                       FontWeight="Bold"
+                       Margin="0,15,0,0"/>
+
+            <TextBlock x:Name="EnergyReceivedText"
+                       Text="Отримана 0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+
+            <TextBlock x:Name="EnergyDeliveredText"
+                       Text="Віддана: 0.00"
                        Foreground="White"
                        Margin="0,4"/>
         </StackPanel>
