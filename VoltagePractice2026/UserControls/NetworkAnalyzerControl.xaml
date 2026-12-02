@@ -5,8 +5,75 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:VoltagePractice2026.UserControls"
              mc:Ignorable="d"
-             d:DesignHeight="300" d:DesignWidth="300">
-    <Grid>
-        
-    </Grid>
+             MinWidth="260"
+             MinHeight="300">
+    <Border Background="#171D29"
+            BorderBrush="#303B4C"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="15">
+        <StackPanel>
+            <TextBlock x:Name="NodeTitle"
+                       Text="CEC"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="#58AFFF"
+                       Margin="0,0,0,20">
+            </TextBlock>
+            <TextBlock Text="АКТИВНА ПОТУЖНІСТЬ"
+                       FontSize="11"
+                       Foreground="#9AA9BE"
+                       HorizontalAlignment="Center"
+                       Margin="0,5,0,0">
+            </TextBlock>
+            <TextBlock x:Name="PowerText"
+                       Text="0.00"
+                       FontSize="30"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       HorizontalAlignment="Center"
+                       Margin="0,5,0,20">
+            </TextBlock>
+            <Separator Background="#303B4C"></Separator>
+            <TextBlock Text="СТРУМ (А)"
+                       Foreground="#58AFFF"
+                       FontWeight="Bold"
+                       Margin="0,15,0,10">
+            </TextBlock>
+            <TextBlock x:Name="CurrentAText"
+                       Text="A: 0.00"
+                       Foreground="White"
+                       Margin="0,4">
+            </TextBlock>
+            <TextBlock x:Name="CurrentBText"
+                       Text="B: 0.00"
+                       Foreground="White"
+                       Margin="0,4">        
+            </TextBlock>
+            <TextBlock x:Name="CurrentCText"
+                       Text="C: 0.00"
+                       Foreground="White"
+                       Margin="0,4">
+            </TextBlock>
+            <TextBlock Text="НАПРУГА (В)"
+                       Foreground="#58AFFF"
+                       FontWeight="Bold"
+                       Margin="0,15,0,10"/>
+
+            <TextBlock x:Name="VoltageAText"
+                       Text="A-N: 0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+
+            <TextBlock x:Name="VoltageBText"
+                       Text="B-N: 0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+
+            <TextBlock x:Name="VoltageCText"
+                       Text="C-N: 0.00"
+                       Foreground="White"
+                       Margin="0,4"/>
+        </StackPanel>
+    </Border>
 </UserControl>
