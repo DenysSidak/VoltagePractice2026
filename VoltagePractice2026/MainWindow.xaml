@@ -13,18 +13,20 @@
                     Margin="20">
 
             <controls:NetworkAnalyzerControl
-            x:Name="SolarAnalyzer"
+            x:Name="SolarAnalyzer" Title="Сес"
             Width="200"
             Margin="0,0,15,0"/>
+            <controls:NetworkAnalyzerControl
+                x:Name="Solar2Analyzer" Title="Сес 2"
+                Width="200"
+                Margin="0,0,15,0"/>
+            
+            <controls:NetworkAnalyzerControl
+                x:Name="UzeAnalyzer" Title="УЗЕ"
+                Width="200"
+                Margin="0,0,15,0"/>
 
-            <controls:UzeControl
-            x:Name="UzeAnalyzer"
-            Margin="0,0,15,0"
-            Width="200"/>
-
-            <controls:Solar2Control
-            x:Name="Solar2Analyzer"
-            Width="200"/>
+            
 
         </StackPanel>
     </Grid>

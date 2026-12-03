@@ -9,6 +9,22 @@ namespace VoltagePractice2026.UserControls
         public NetworkAnalyzerControl()
         {
             InitializeComponent();
+            OnTitleChanged();
+        }
+
+        private void OnTitleChanged()
+        {
+            title_element.Text = Title;
+        }
+
+        public string Title
+        {
+            get;
+            set
+            {
+                field = value;
+                OnTitleChanged();
+            }
         }
 
         public NetworkAnalizerState DisplayState

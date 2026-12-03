@@ -33,7 +33,7 @@
 
             <StackPanel>
 
-                <TextBlock Text="СЕС"
+                <TextBlock Text="none" x:Name="title_element"
                            FontSize="24"
                            FontWeight="Bold"
                            Foreground="#58AFFF"

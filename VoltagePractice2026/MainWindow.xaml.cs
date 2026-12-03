@@ -20,29 +20,20 @@ namespace VoltagePractice2026
                 {
                     SolarAnalyzer.DisplayState = ConvertToState(solarParameters);
                 }
-                else
-                {
-                    SolarAnalyzer.DisplayState = null;
-                }
+                
 
                 if (data.TryGetValue("Узе", out var uzeParameters))
                 {
                     UzeAnalyzer.DisplayState = ConvertToState(uzeParameters);
                 }
-                else
-                {
-                    UzeAnalyzer.DisplayState = null;
-                }
+                
 
                 if (data.TryGetValue("СЕС 2", out var solar2Parameters))
                 {
                     Solar2Analyzer.DisplayState =
                         ConvertToState(solar2Parameters);
                 }
-                else
-                {
-                    Solar2Analyzer.DisplayState = null;
-                }
+                
             });
         }
 
