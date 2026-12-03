@@ -17,8 +17,7 @@ namespace VoltagePractice2026.UserControls
             set => SetValue(DisplayStateProperty, value);
         }
 
-        public static readonly DependencyProperty DisplayStateProperty =
-            DependencyProperty.Register(
+        public static readonly DependencyProperty DisplayStateProperty = DependencyProperty.Register(
                 nameof(DisplayState),
                 typeof(NetworkAnalizerState),
                 typeof(UzeControl),

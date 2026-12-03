@@ -16,33 +16,38 @@ namespace VoltagePractice2026
         {
             Dispatcher.Invoke(() =>
             {
-                // СЕС
                 if (data.TryGetValue("СЕС", out var solarParameters))
                 {
-                    SolarAnalyzer.DisplayState =
-                        ConvertToState(solarParameters);
+                    SolarAnalyzer.DisplayState = ConvertToState(solarParameters);
                 }
                 else
                 {
                     SolarAnalyzer.DisplayState = null;
                 }
 
-                // УЗЕ
                 if (data.TryGetValue("Узе", out var uzeParameters))
                 {
-                    UzeAnalyzer.DisplayState =
-                        ConvertToState(uzeParameters);
+                    UzeAnalyzer.DisplayState = ConvertToState(uzeParameters);
                 }
                 else
                 {
                     UzeAnalyzer.DisplayState = null;
                 }
+
+                if (data.TryGetValue("СЕС 2", out var solar2Parameters))
+                {
+                    Solar2Analyzer.DisplayState =
+                        ConvertToState(solar2Parameters);
+                }
+                else
+                {
+                    Solar2Analyzer.DisplayState = null;
+                }
             });
         }
 
         // Перетворення словника у NetworkAnalizerState
-        private static NetworkAnalizerState ConvertToState(
-            Dictionary<string, float> parameters)
+        private static NetworkAnalizerState ConvertToState(Dictionary<string, float> parameters)
         {
             float Get(string key)
             {
@@ -70,11 +75,9 @@ namespace VoltagePractice2026
                 Power_Factor_Total = Get("Power_Factor_Total"),
                 Frequency = Get("Frequency"),
 
-                Active_Energy_Received_Out_OF_Load =
-                    Get("Active_Energy_Received_Out_OF_Load"),
+                Active_Energy_Received_Out_OF_Load = Get("Active_Energy_Received_Out_OF_Load"),
 
-                Active_Energy_Delivered_Into_Load =
-                    Get("Active_Energy_Delivered_Into_Load")
+                Active_Energy_Delivered_Into_Load = Get("Active_Energy_Delivered_Into_Load")
             };
         }
     }
