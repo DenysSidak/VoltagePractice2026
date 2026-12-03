@@ -4,7 +4,7 @@
         xmlns:controls="clr-namespace:VoltagePractice2026.UserControls"
         Title="Voltage"
         Height="750"
-        Width="1100"
+        Width="1800"
         Background="#111111">
 
     <Grid>
@@ -13,21 +13,40 @@
                     Margin="20">
 
             <controls:NetworkAnalyzerControl
-            x:Name="SolarAnalyzer" Title="Сес"
+            x:Name="SolarAnalyzer"
+            Title="Сес"
             Width="200"
             Margin="0,0,15,0"/>
-            <controls:NetworkAnalyzerControl
-                x:Name="Solar2Analyzer" Title="Сес 2"
-                Width="200"
-                Margin="0,0,15,0"/>
             
             <controls:NetworkAnalyzerControl
-                x:Name="UzeAnalyzer" Title="УЗЕ"
+                x:Name="Solar2Analyzer"
+                Title="Сес 2"
                 Width="200"
                 Margin="0,0,15,0"/>
 
-            
+            <controls:NetworkAnalyzerControl
+                x:Name="UzeAnalyzer"
+                Title="УЗЕ"
+                Width="200"
+                Margin="0,0,15,0"/>
 
+            <controls:NetworkAnalyzerControl
+                x:Name="NetworkAnalyzer"
+                Title="Мережа"
+                Width="200"
+                Margin="0,0,15,0"/>
+
+            <controls:NetworkAnalyzerControl
+                x:Name="ConsumptionAnalyzer"
+                Title="Споживання"
+                Width="200"
+                Margin="0,0,15,0"/>
+
+            <controls:NetworkAnalyzerControl
+                x:Name="CapacitorAnalyzer"
+                Title="Конденсаторна установка"
+                Width="340"
+                Margin="0,0,15,0"/>
         </StackPanel>
     </Grid>
 
