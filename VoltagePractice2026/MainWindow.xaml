@@ -3,17 +3,25 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:VoltagePractice2026.UserControls"
         Title="Voltage"
-        Height="700"
+        Height="730"
         Width="1100"
         Background="#111111">
 
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
         <controls:NetworkAnalyzerControl
-            x:Name="SolarAnalyzer"
-            Width="300"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Margin="20"/>
+        x:Name="SolarAnalyzer"
+        Grid.Column="0"
+        Margin="10"/>
+
+        <controls:UzeControl
+        x:Name="UzeAnalyzer"
+        Grid.Column="1"
+        Margin="10"/>
     </Grid>
 
 </Window>
