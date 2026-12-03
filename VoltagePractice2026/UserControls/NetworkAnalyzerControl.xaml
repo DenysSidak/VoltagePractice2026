@@ -33,7 +33,7 @@
 
             <StackPanel>
 
-                <TextBlock Text="СЕС"
+                <TextBlock Text="none" x:Name="title_element"
                            FontSize="24"
                            FontWeight="Bold"
                            Foreground="#58AFFF"
@@ -142,7 +142,7 @@
                                Style="{StaticResource Value}"/>
 
                     <TextBlock Grid.Row="12" Grid.ColumnSpan="3"
-                               Text="ПОТУЖНІСТЬ"
+                               Text="ПОТУЖНІСТЬ (Вт)"
                                Style="{StaticResource Title}"/>
 
                     <TextBlock Grid.Row="13" Text="Реактивна:" Style="{StaticResource Label}"/>
