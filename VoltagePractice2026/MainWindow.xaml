@@ -12,45 +12,47 @@
         
         <Grid Width="3740"
               Height="2160">
-            
-        <StackPanel Orientation="Horizontal"
-                    VerticalAlignment="Center"
-                    HorizontalAlignment="Center"
-                    Margin="20">
 
-                <StackPanel.Resources>
-                    <Style TargetType="{x:Type controls:NetworkAnalyzerControl}">
-                        <Setter Property="Margin" Value="0,0,50,0"/>
-                    </Style>
-                </StackPanel.Resources>
+            <Viewbox>
+                <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Margin="20">
+
+                    <StackPanel.Resources>
+                        <Style TargetType="{x:Type controls:NetworkAnalyzerControl}">
+                            <Setter Property="Margin" Value="0,0,50,0"/>
+                        </Style>
+                    </StackPanel.Resources>
+
+                    <controls:NetworkAnalyzerControl
+                    x:Name="SolarAnalyzer"
+                    Title="Сес"/>
+            
+                <controls:NetworkAnalyzerControl
+                    x:Name="Solar2Analyzer"
+                    Title="Сес 2"/>
 
                 <controls:NetworkAnalyzerControl
-                x:Name="SolarAnalyzer"
-                Title="Сес"/>
-            
-            <controls:NetworkAnalyzerControl
-                x:Name="Solar2Analyzer"
-                Title="Сес 2"/>
+                    x:Name="UzeAnalyzer"
+                    Title="УЗЕ"/>
 
-            <controls:NetworkAnalyzerControl
-                x:Name="UzeAnalyzer"
-                Title="УЗЕ"/>
+                <controls:NetworkAnalyzerControl
+                    x:Name="NetworkAnalyzer"
+                    Title="Мережа"/>
 
-            <controls:NetworkAnalyzerControl
-                x:Name="NetworkAnalyzer"
-                Title="Мережа"/>
+                <controls:NetworkAnalyzerControl
+                    x:Name="ConsumptionAnalyzer"
+                    Title="Споживання"/>
 
-            <controls:NetworkAnalyzerControl
-                x:Name="ConsumptionAnalyzer"
-                Title="Споживання"/>
-
-            <controls:NetworkAnalyzerControl
-                x:Name="CapacitorAnalyzer"
-                Title="Конденсаторна установка"
-                TitleFontSize="20"
-                Height="710"/>
-        </StackPanel>
-    </Grid>
+                <controls:NetworkAnalyzerControl
+                    x:Name="CapacitorAnalyzer"
+                    Title="Конденсаторна установка"
+                    TitleFontSize="20"
+                    Height="710"/>
+            </StackPanel>
+            </Viewbox>
+        </Grid>
     </Viewbox>
 
 </Window>
