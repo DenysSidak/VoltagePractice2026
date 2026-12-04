@@ -9,5 +9,5 @@ namespace VoltagePractice2026;
 /// </summary>
 public partial class App : Application
 {
-    public const string PlcIp = "192.168.1.1";
+    public const string PlcIp = "127.0.0.1";
 }
