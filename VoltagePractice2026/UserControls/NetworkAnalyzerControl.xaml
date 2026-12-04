@@ -1,12 +1,188 @@
 ﻿<UserControl x:Class="VoltagePractice2026.UserControls.NetworkAnalyzerControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:local="clr-namespace:VoltagePractice2026.UserControls"
-             mc:Ignorable="d"
-             d:DesignHeight="300" d:DesignWidth="300">
-    <Grid>
-        
-    </Grid>
+             MinWidth="260">
+
+    <UserControl.Resources>
+        <Style x:Key="Title" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#58AFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,10,0,0"/>
+        </Style>
+
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Margin" Value="0,4"/>
+        </Style>
+
+        <Style x:Key="Value" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,4"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="#171D29"
+            BorderBrush="#303B4C"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="15">
+
+            <StackPanel>
+
+                <TextBlock Text="none" x:Name="title_element"
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Foreground="#58AFFF"
+                           Margin="0,0,0,10"/>
+
+                <TextBlock Text="АКТИВНА ПОТУЖНІСТЬ"
+                           Foreground="#9AA9BE"
+                           FontSize="14"
+                           HorizontalAlignment="Center"/>
+
+                <TextBlock Text="{Binding DisplayState.Active_Power_Total, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                           FontSize="30"
+                           FontWeight="Bold"
+                           Foreground="White"
+                           HorizontalAlignment="Center"
+                           Margin="0,5,0,20"/>
+
+                <Separator Background="#303B4C"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                               Text="СТРУМ (А)"
+                               Style="{StaticResource Title}"/>
+
+                    <TextBlock Grid.Row="1" Text="A:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1"
+                               Text="{Binding DisplayState.Current_A, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="2" Text="B:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1"
+                               Text="{Binding DisplayState.Current_B, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="3" Text="C:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1"
+                               Text="{Binding DisplayState.Current_C, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="4" Grid.ColumnSpan="3"
+                               Text="ФАЗНА НАПРУГА (В)"
+                               Style="{StaticResource Title}"/>
+
+                    <TextBlock Grid.Row="5" Text="A-N:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="5" Grid.Column="1"
+                               Text="{Binding DisplayState.Voltage_A_N, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="6" Text="B-N:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="6" Grid.Column="1"
+                               Text="{Binding DisplayState.Voltage_B_N, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="7" Text="C-N:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="7" Grid.Column="1"
+                               Text="{Binding DisplayState.Voltage_C_N, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="8" Grid.ColumnSpan="3"
+                               Text="МІЖФАЗНА НАПРУГА (В)"
+                               Style="{StaticResource Title}"/>
+
+                    <TextBlock Grid.Row="9" Text="A-B:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="9" Grid.Column="1"
+                               Text="{Binding DisplayState.Voltage_A_B, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="10" Text="B-C:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="10" Grid.Column="1"
+                               Text="{Binding DisplayState.Voltage_B_C, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="11" Text="C-A:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="11" Grid.Column="1"
+                               Text="{Binding DisplayState.Voltage_C_A, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="12" Grid.ColumnSpan="3"
+                               Text="ПОТУЖНІСТЬ (Вт)"
+                               Style="{StaticResource Title}"/>
+
+                    <TextBlock Grid.Row="13" Text="Реактивна:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="13" Grid.Column="1"
+                               Text="{Binding DisplayState.Reactive_Power_Total, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="14" Text="Повна:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="14" Grid.Column="1"
+                               Text="{Binding DisplayState.Apparent_Power_Total, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="15" Text="Коеф.:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="15" Grid.Column="1"
+                               Text="{Binding DisplayState.Power_Factor_Total, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="16" Grid.ColumnSpan="3"
+                               Text="ЧАСТОТА (Гц)"
+                               Style="{StaticResource Title}"/>
+
+                    <TextBlock Grid.Row="17" Text="Частота:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="17" Grid.Column="1"
+                               Text="{Binding DisplayState.Frequency, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="18" Grid.ColumnSpan="3"
+                               Text="ЕНЕРГІЯ"
+                               Style="{StaticResource Title}"/>
+
+                    <TextBlock Grid.Row="19" Text="Отримана:" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="19" Grid.Column="1"
+                               Text="{Binding DisplayState.Active_Energy_Received_Out_OF_Load, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+
+                    <TextBlock Grid.Row="20" Text="Віддана:" Style="{StaticResource Label}"/>
+                <TextBlock Grid.Row="20" Grid.Column="1"
+                               Text="{Binding DisplayState.Active_Energy_Delivered_Into_Load, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue=0, StringFormat={}{0:F2}}"
+                               Style="{StaticResource Value}"/>
+            </Grid>
+            </StackPanel>
+    </Border>
 </UserControl>
