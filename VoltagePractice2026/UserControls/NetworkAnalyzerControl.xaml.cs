@@ -38,5 +38,11 @@ namespace VoltagePractice2026.UserControls
                 typeof(NetworkAnalizerState),
                 typeof(NetworkAnalyzerControl),
                 new PropertyMetadata(null));
+
+        public double TitleFontSize
+        {
+            get => title_element.FontSize;
+            set => title_element.FontSize = value;
+        }
     }
 }

@@ -4,50 +4,53 @@
         xmlns:controls="clr-namespace:VoltagePractice2026.UserControls"
         Title="Voltage"
         Height="750"
-        Width="1800"
+        Width="1750"
         Background="#111111">
-
-    <Grid>
+    <Viewbox Stretch="Uniform"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Center">
+        
+        <Grid Width="3740"
+              Height="2160">
+            
         <StackPanel Orientation="Horizontal"
-                HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
                     Margin="20">
 
-            <controls:NetworkAnalyzerControl
-            x:Name="SolarAnalyzer"
-            Title="Сес"
-            Width="200"
-            Margin="0,0,15,0"/>
+                <StackPanel.Resources>
+                    <Style TargetType="{x:Type controls:NetworkAnalyzerControl}">
+                        <Setter Property="Margin" Value="0,0,50,0"/>
+                    </Style>
+                </StackPanel.Resources>
+
+                <controls:NetworkAnalyzerControl
+                x:Name="SolarAnalyzer"
+                Title="Сес"/>
             
             <controls:NetworkAnalyzerControl
                 x:Name="Solar2Analyzer"
-                Title="Сес 2"
-                Width="200"
-                Margin="0,0,15,0"/>
+                Title="Сес 2"/>
 
             <controls:NetworkAnalyzerControl
                 x:Name="UzeAnalyzer"
-                Title="УЗЕ"
-                Width="200"
-                Margin="0,0,15,0"/>
+                Title="УЗЕ"/>
 
             <controls:NetworkAnalyzerControl
                 x:Name="NetworkAnalyzer"
-                Title="Мережа"
-                Width="200"
-                Margin="0,0,15,0"/>
+                Title="Мережа"/>
 
             <controls:NetworkAnalyzerControl
                 x:Name="ConsumptionAnalyzer"
-                Title="Споживання"
-                Width="200"
-                Margin="0,0,15,0"/>
+                Title="Споживання"/>
 
             <controls:NetworkAnalyzerControl
                 x:Name="CapacitorAnalyzer"
                 Title="Конденсаторна установка"
-                Width="340"
-                Margin="0,0,15,0"/>
+                TitleFontSize="20"
+                Height="710"/>
         </StackPanel>
     </Grid>
+    </Viewbox>
 
 </Window>
