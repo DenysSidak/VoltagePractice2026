@@ -1,88 +1,66 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Threading;
 using System.Windows;
-using VoltagePractice2026.Models;
+using System.Windows.Threading;
+using VoltagePractice2026.Modbus;
 
 namespace VoltagePractice2026
 {
     public partial class MainWindow : Window
     {
+        private readonly ModbusPollingService pollingService = new();
+        private readonly CancellationTokenSource cancellation = new();
+        private readonly DispatcherTimer uiTimer = new();
+
         public MainWindow()
         {
             InitializeComponent();
+
+            uiTimer.Interval = TimeSpan.FromSeconds(1);
+            uiTimer.Tick += UpdateControls;
+            Loaded += MainWindow_Loaded;
+            Closed += MainWindow_Closed;
         }
 
-        private void UpdateModbusData(
-             Dictionary<string, Dictionary<string, float>> data)
+        private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            Dispatcher.Invoke(() =>
-            {
-                if (data.TryGetValue("СЕС", out var solarParameters))
-                {
-                    SolarAnalyzer.DisplayState = ConvertToState(solarParameters);
-                }
-                
+            uiTimer.Start();
 
-                if (data.TryGetValue("Узе", out var uzeParameters))
-                {
-                    UzeAnalyzer.DisplayState = ConvertToState(uzeParameters);
-                }
-                
-
-                if (data.TryGetValue("СЕС 2", out var solar2Parameters))
-                {
-                    Solar2Analyzer.DisplayState = ConvertToState(solar2Parameters);
-                }
-
-                if (data.TryGetValue("Мережа", out var networkParameters))
-                {
-                    NetworkAnalyzer.DisplayState = ConvertToState(networkParameters);
-                }
-
-                if (data.TryGetValue("Споживання", out var consumptionParameters))
-                {
-                    ConsumptionAnalyzer.DisplayState = ConvertToState(consumptionParameters);
-                }
-
-                if (data.TryGetValue("Конденсаторна установка", out var capacitorParameters))
-                {
-                    CapacitorAnalyzer.DisplayState = ConvertToState(capacitorParameters);
-                }
-            });
+            await pollingService.StartAsync(
+                "127.0.0.1",
+                502,
+                1,
+                TimeSpan.FromSeconds(1),
+                cancellation.Token);
         }
 
-        // Перетворення словника у NetworkAnalizerState
-        private static NetworkAnalizerState ConvertToState(Dictionary<string, float> parameters)
+        private void UpdateControls(object? sender, EventArgs e)
         {
-            float Get(string key)
-            {
-                return parameters.TryGetValue(key, out float value) ? value : float.NaN;
-            }
+            var states = pollingService.CurrentStates;
 
-            return new NetworkAnalizerState
-            {
-                Current_A = Get("Current_A"),
-                Current_B = Get("Current_B"),
-                Current_C = Get("Current_C"),
+            if (states.TryGetValue("СЕС", out var solarState))
+                SolarAnalyzer.DisplayState = solarState;
 
-                Voltage_A_B = Get("Voltage_A_B"),
-                Voltage_B_C = Get("Voltage_B_C"),
-                Voltage_C_A = Get("Voltage_C_A"),
+            if (states.TryGetValue("СЕС 2", out var solar2State))
+                Solar2Analyzer.DisplayState = solar2State;
 
-                Voltage_A_N = Get("Voltage_A_N"),
-                Voltage_B_N = Get("Voltage_B_N"),
-                Voltage_C_N = Get("Voltage_C_N"),
+            if (states.TryGetValue("Узе", out var uzeState))
+                UzeAnalyzer.DisplayState = uzeState;
 
-                Active_Power_Total = Get("Active_Power_Total"),
-                Reactive_Power_Total = Get("Reactive_Power_Total"),
-                Apparent_Power_Total = Get("Apparent_Power_Total"),
+            if (states.TryGetValue("Мережа", out var networkState))
+                NetworkAnalyzer.DisplayState = networkState;
 
-                Power_Factor_Total = Get("Power_Factor_Total"),
-                Frequency = Get("Frequency"),
+            if (states.TryGetValue("Споживання", out var consumptionState))
+                ConsumptionAnalyzer.DisplayState = consumptionState;
 
-                Active_Energy_Received_Out_OF_Load = Get("Active_Energy_Received_Out_OF_Load"),
+            if (states.TryGetValue("Конденсаторна установка", out var capacitorState))
+                CapacitorAnalyzer.DisplayState = capacitorState;
+        }
 
-                Active_Energy_Delivered_Into_Load = Get("Active_Energy_Delivered_Into_Load")
-            };
+        private void MainWindow_Closed(object? sender, EventArgs e)
+        {
+            uiTimer.Stop();
+            cancellation.Cancel();
         }
     }
 }
