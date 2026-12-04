@@ -27,7 +27,7 @@ namespace VoltagePractice2026
             uiTimer.Start();
 
             await pollingService.StartAsync(
-                "127.0.0.1",
+                App.PlcIp,
                 502,
                 1,
                 TimeSpan.FromSeconds(1),
