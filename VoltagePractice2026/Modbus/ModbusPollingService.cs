@@ -1,6 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Collections.Concurrent;
+using System.Threading;
+using VoltagePractice2026.Models;
 
 namespace VoltagePractice2026.Modbus;
 
@@ -8,8 +8,11 @@ public class ModbusPollingService
 {
     private readonly ModbusReader reader = new();
 
-    public event Action<Dictionary<string, Dictionary<string, float>>>? DataReceived;
-    public event Action<Exception>? ErrorOccurred;
+    private ConcurrentDictionary<string, NetworkAnalizerState> currentStates =
+        ModbusReader.CreateEmptyStates();
+
+    public IReadOnlyDictionary<string, NetworkAnalizerState> CurrentStates =>
+        Volatile.Read(ref currentStates);
 
     public async Task StartAsync(
         string ipAddress,
@@ -27,11 +30,16 @@ public class ModbusPollingService
                 if (cancellationToken.IsCancellationRequested)
                     break;
 
-                DataReceived?.Invoke(data);
+                Volatile.Write(ref currentStates, data);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ErrorOccurred?.Invoke(ex);
+                if (cancellationToken.IsCancellationRequested)
+                    break;
+
+                var emptyData = ModbusReader.CreateEmptyStates();
+
+                Volatile.Write(ref currentStates, emptyData);
             }
 
             try
