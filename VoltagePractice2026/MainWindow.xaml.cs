@@ -30,10 +30,23 @@ namespace VoltagePractice2026
 
                 if (data.TryGetValue("СЕС 2", out var solar2Parameters))
                 {
-                    Solar2Analyzer.DisplayState =
-                        ConvertToState(solar2Parameters);
+                    Solar2Analyzer.DisplayState = ConvertToState(solar2Parameters);
                 }
-                
+
+                if (data.TryGetValue("Мережа", out var networkParameters))
+                {
+                    NetworkAnalyzer.DisplayState = ConvertToState(networkParameters);
+                }
+
+                if (data.TryGetValue("Споживання", out var consumptionParameters))
+                {
+                    ConsumptionAnalyzer.DisplayState = ConvertToState(consumptionParameters);
+                }
+
+                if (data.TryGetValue("Конденсаторна установка", out var capacitorParameters))
+                {
+                    CapacitorAnalyzer.DisplayState = ConvertToState(capacitorParameters);
+                }
             });
         }
 
