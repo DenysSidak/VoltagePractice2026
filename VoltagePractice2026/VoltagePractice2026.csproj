@@ -9,7 +9,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <Folder Include="Modbus\" />
+      <PackageReference Include="NModbus" Version="3.0.83" />
     </ItemGroup>
 
 </Project>
