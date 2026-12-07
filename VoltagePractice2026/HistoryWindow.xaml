@@ -1,0 +1,348 @@
+﻿<Window x:Class="VoltagePractice2026.HistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Історія"
+        Height="750"
+        Width="1400"
+        Background="#111111"
+        WindowStartupLocation="CenterOwner"
+        Loaded="HistoryWindow_Loaded">
+
+    <Window.Resources>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#9AA9BE"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#292D35"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Margin="15">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="#171D29"
+                BorderBrush="#303B4C"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="15"
+                Margin="0,0,0,15">
+
+            <DockPanel>
+
+                <Button x:Name="RefreshButton"
+                        DockPanel.Dock="Right"
+                        Content="Оновити"
+                        Background="#303B4C"
+                        Foreground="White"
+                        Width="130"
+                        Height="35"
+                        FontSize="14"
+                        Cursor="Hand"
+                        Click="RefreshButton_Click"/>
+
+                <StackPanel Orientation="Horizontal">
+
+                    <StackPanel Margin="0,0,20,0">
+
+                        <TextBlock Text="Дата"/>
+
+                        <DatePicker x:Name="HistoryDate"
+                                    Width="150"
+                                    Height="30"/>
+
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,20,0">
+
+                        <TextBlock Text="Таблиця"/>
+
+                        <ComboBox Width="200"
+                                  Height="30"
+                                  SelectedIndex="0">
+
+                            <ComboBoxItem
+                                Content="Аналізатори мережі"/>
+
+                        </ComboBox>
+
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,20,0">
+
+                        <TextBlock Text="Пристрої"/>
+
+                        <Grid Width="250">
+
+                            <ToggleButton
+                                x:Name="DeviceFilterButton"
+                                Content="Вибрано пристроїв: 6"
+                                Height="30"
+                                Cursor="Hand"
+                                Background="#292D35"
+                                Foreground="White"
+                                BorderBrush="#303B4C">
+
+                                <ToggleButton.Template>
+
+                                    <ControlTemplate
+                                        TargetType="ToggleButton">
+
+                                        <Border
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="5"
+                                            Padding="10,0">
+
+                                            <DockPanel>
+
+                                                <Path
+                                                    DockPanel.Dock="Right"
+                                                    Data="M 0 0 L 5 5 L 10 0"
+                                                    Stroke="White"
+                                                    StrokeThickness="1.5"
+                                                    VerticalAlignment="Center"
+                                                    Margin="5,0,0,0"/>
+
+                                                <ContentPresenter
+                                                    VerticalAlignment="Center"
+                                                    HorizontalAlignment="Left"/>
+
+                                            </DockPanel>
+
+                                        </Border>
+
+                                    </ControlTemplate>
+
+                                </ToggleButton.Template>
+
+                            </ToggleButton>
+
+                            <Popup
+                                PlacementTarget="{Binding ElementName=DeviceFilterButton}"
+                                IsOpen="{Binding IsChecked,
+                                         ElementName=DeviceFilterButton,
+                                         Mode=TwoWay}"
+                                Placement="Bottom"
+                                StaysOpen="False"
+                                AllowsTransparency="True">
+
+                                <Border Background="#171D29"
+                                        BorderBrush="#303B4C"
+                                        BorderThickness="1"
+                                        CornerRadius="5"
+                                        Padding="10"
+                                        Width="250">
+
+                                    <StackPanel>
+
+                                        <CheckBox
+                                            x:Name="SelectAllDevices"
+                                            Content="Усі пристрої"
+                                            IsChecked="True"
+                                            Foreground="White"
+                                            FontWeight="Bold"
+                                            Margin="5"
+                                            Cursor="Hand"
+                                            Click="SelectAllDevices_Click"/>
+
+                                        <Separator
+                                            Background="#303B4C"
+                                            Margin="0,5"/>
+
+                                        <StackPanel
+                                            x:Name="DeviceFilterPanel">
+
+                                            <StackPanel.Resources>
+
+                                                <Style TargetType="CheckBox">
+
+                                                    <Setter Property="Foreground"
+                                                            Value="White"/>
+
+                                                    <Setter Property="FontSize"
+                                                            Value="14"/>
+
+                                                    <Setter Property="Margin"
+                                                            Value="5"/>
+
+                                                    <Setter Property="IsChecked"
+                                                            Value="True"/>
+
+                                                    <Setter Property="Cursor"
+                                                            Value="Hand"/>
+
+                                                    <EventSetter
+                                                        Event="Click"
+                                                        Handler="DeviceCheckBox_Click"/>
+
+                                                </Style>
+
+                                            </StackPanel.Resources>
+
+                                            <CheckBox
+                                                Content="СЕС"
+                                                Tag="СЕС"/>
+
+                                            <CheckBox
+                                                Content="СЕС 2"
+                                                Tag="СЕС 2"/>
+
+                                            <CheckBox
+                                                Content="УЗЕ"
+                                                Tag="Узе"/>
+
+                                            <CheckBox
+                                                Content="Мережа"
+                                                Tag="Мережа"/>
+
+                                            <CheckBox
+                                                Content="Споживання"
+                                                Tag="Споживання"/>
+
+                                            <CheckBox
+                                                Content="Конденсаторна установка"
+                                                Tag="Конденсаторна установка"/>
+
+                                        </StackPanel>
+
+                                    </StackPanel>
+
+                                </Border>
+
+                            </Popup>
+
+                        </Grid>
+
+                    </StackPanel>
+
+                </StackPanel>
+
+            </DockPanel>
+
+        </Border>
+
+        <DataGrid x:Name="HistoryGrid"
+                  Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserResizeColumns="True"
+                  Background="#171717"
+                  Foreground="#94B9CD"
+                  RowBackground="#202020"
+                  AlternatingRowBackground="#262626"
+                  AlternationCount="2"
+                  BorderBrush="#303B4C"
+                  BorderThickness="1"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  HorizontalGridLinesBrush="#303030"
+                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                  FrozenColumnCount="2"
+                  RowHeight="32">
+
+            <DataGrid.Columns>
+
+                <DataGridTextColumn
+                    Header="Час запису"
+                    Binding="{Binding LocalTime, StringFormat={}{0:dd.MM.yyyy HH:mm:ss}}"
+                    Width="160"/>
+
+                <DataGridTextColumn
+                    Header="Пристрій"
+                    Binding="{Binding DeviceName}"
+                    Width="220"/>
+
+                <DataGridTextColumn
+                    Header="I A, А"
+                    Binding="{Binding Current_A, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="I B, А"
+                    Binding="{Binding Current_B, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="I C, А"
+                    Binding="{Binding Current_C, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="U AB, В"
+                    Binding="{Binding Voltage_A_B, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="U BC, В"
+                    Binding="{Binding Voltage_B_C, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="U CA, В"
+                    Binding="{Binding Voltage_C_A, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="U A, В"
+                    Binding="{Binding Voltage_A_N, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="U B, В"
+                    Binding="{Binding Voltage_B_N, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="U C, В"
+                    Binding="{Binding Voltage_C_N, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="P, Вт"
+                    Binding="{Binding Active_Power_Total, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="Q, вар"
+                    Binding="{Binding Reactive_Power_Total, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="S, ВА"
+                    Binding="{Binding Apparent_Power_Total, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="Коеф."
+                    Binding="{Binding Power_Factor_Total, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="F, Гц"
+                    Binding="{Binding Frequency, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="Енергія отримана"
+                    Binding="{Binding Active_Energy_Received_Out_OF_Load, StringFormat=F2}"/>
+
+                <DataGridTextColumn
+                    Header="Енергія віддана"
+                    Binding="{Binding Active_Energy_Delivered_Into_Load, StringFormat=F2}"/>
+
+            </DataGrid.Columns>
+
+        </DataGrid>
+
+        <TextBlock x:Name="StatusText"
+                   Grid.Row="2"
+                   Margin="5,10,0,0"
+                   Text="Записів: 0"/>
+
+    </Grid>
+
+</Window>
