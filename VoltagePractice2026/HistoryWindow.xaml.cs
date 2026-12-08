@@ -20,19 +20,16 @@ namespace VoltagePractice2026
             UpdateDeviceCount();
         }
 
-        // Завантаження вікна
         private async void HistoryWindow_Loaded(object sender, RoutedEventArgs e)
         {
             await LoadHistoryAsync();
         }
 
-        // Натискання кнопки "Оновити"
         private async void RefreshButton_Click(object sender, RoutedEventArgs e)
         {
             await LoadHistoryAsync();
         }
 
-        // Вибір або скасування вибору всіх пристроїв
         private void SelectAllDevices_Click(object sender, RoutedEventArgs e)
         {
             foreach (var checkBox in DeviceFilterPanel.Children.OfType<CheckBox>())
@@ -43,7 +40,6 @@ namespace VoltagePractice2026
             UpdateDeviceCount();
         }
 
-        // Натискання галочки окремого пристрою
         private void DeviceCheckBox_Click(object sender, RoutedEventArgs e)
         {
             SelectAllDevices.IsChecked = DeviceFilterPanel.Children.OfType<CheckBox>().All(c => c.IsChecked == true);
@@ -51,7 +47,6 @@ namespace VoltagePractice2026
             UpdateDeviceCount();
         }
 
-        // Оновлення кількості вибраних пристроїв
         private void UpdateDeviceCount()
         {
             int count = DeviceFilterPanel.Children.OfType<CheckBox>().Count(c => c.IsChecked == true);
@@ -78,13 +73,10 @@ namespace VoltagePractice2026
 
                 StatusText.Text = "Завантаження даних...";
 
-                // Вибрана дата
                 DateTime date = HistoryDate.SelectedDate ?? DateTime.Today;
 
-                // Вибрані пристрої
                 string[] selectedDevices = GetSelectedDevices();
 
-                // Перевірка вибраних пристроїв
                 if (selectedDevices.Length == 0)
                 {
                     HistoryGrid.ItemsSource = null;

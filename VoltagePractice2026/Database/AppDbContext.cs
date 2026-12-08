@@ -9,8 +9,7 @@ namespace VoltagePractice2026.Database
     {
         public DbSet<Measurement> Measurements { get; set; }
 
-        protected override void OnConfiguring(
-            DbContextOptionsBuilder optionsBuilder)
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             var connectionString = new NpgsqlConnectionStringBuilder
             {
@@ -18,15 +17,13 @@ namespace VoltagePractice2026.Database
                 Port = 5432,
                 Database = "voltage_db",
                 Username = "postgres",
-                Password = Environment.GetEnvironmentVariable(
-                    "VOLTAGE_DB_PASSWORD")
+                Password = Environment.GetEnvironmentVariable("VOLTAGE_DB_PASSWORD")
             }.ConnectionString;
 
             optionsBuilder.UseNpgsql(connectionString);
         }
 
-        protected override void OnModelCreating(
-            ModelBuilder modelBuilder)
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Measurement>(entity =>
             {
@@ -34,20 +31,15 @@ namespace VoltagePractice2026.Database
 
                 entity.HasKey(m => m.Id);
 
-                entity.Property(m => m.Id)
-                    .HasColumnName("id");
+                entity.Property(m => m.Id).HasColumnName("id");
 
-                entity.Property(m => m.DeviceName)
-                    .HasColumnName("device_name");
+                entity.Property(m => m.DeviceName).HasColumnName("device_name");
 
-                entity.Property(m => m.ParameterName)
-                    .HasColumnName("parameter_name");
+                entity.Property(m => m.ParameterName).HasColumnName("parameter_name");
 
-                entity.Property(m => m.Value)
-                    .HasColumnName("value");
+                entity.Property(m => m.Value).HasColumnName("value");
 
-                entity.Property(m => m.RecordedAt)
-                    .HasColumnName("recorded_at");
+                entity.Property(m => m.RecordedAt).HasColumnName("recorded_at");
             });
         }
     }
