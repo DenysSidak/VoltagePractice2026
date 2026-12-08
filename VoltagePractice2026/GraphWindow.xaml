@@ -1,0 +1,126 @@
+﻿<Window x:Class="VoltagePractice2026.GraphWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:oxy="http://oxyplot.org/wpf"
+        Title="Графік"
+        Height="750"
+        Width="1400"
+        Background="#111111"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid Margin="15">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="#171D29"
+                BorderBrush="#303B4C"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="15"
+                Margin="0,0,0,15">
+
+            <StackPanel Orientation="Horizontal">
+
+                <StackPanel Margin="0,0,20,0">
+
+                    <TextBlock Text="Параметр"
+                               Foreground="#9AA9BE"
+                               FontSize="14"
+                               Margin="0,0,0,5"/>
+
+                    <ComboBox x:Name="ParameterFilter"
+                              Width="300"
+                              Height="30"
+                              SelectedIndex="0">
+
+                        <ComboBoxItem Content="Струм A, А"
+                                      Tag="Current_A"/>
+
+                        <ComboBoxItem Content="Струм B, А"
+                                      Tag="Current_B"/>
+
+                        <ComboBoxItem Content="Струм C, А"
+                                      Tag="Current_C"/>
+
+                        <ComboBoxItem Content="Напруга A-B, В"
+                                      Tag="Voltage_A_B"/>
+
+                        <ComboBoxItem Content="Напруга B-C, В"
+                                      Tag="Voltage_B_C"/>
+
+                        <ComboBoxItem Content="Напруга C-A, В"
+                                      Tag="Voltage_C_A"/>
+
+                        <ComboBoxItem Content="Напруга A-N, В"
+                                      Tag="Voltage_A_N"/>
+
+                        <ComboBoxItem Content="Напруга B-N, В"
+                                      Tag="Voltage_B_N"/>
+
+                        <ComboBoxItem Content="Напруга C-N, В"
+                                      Tag="Voltage_C_N"/>
+
+                        <ComboBoxItem Content="Активна потужність, Вт"
+                                      Tag="Active_Power_Total"/>
+
+                        <ComboBoxItem Content="Реактивна потужність, вар"
+                                      Tag="Reactive_Power_Total"/>
+
+                        <ComboBoxItem Content="Повна потужність, ВА"
+                                      Tag="Apparent_Power_Total"/>
+
+                        <ComboBoxItem Content="Коефіцієнт потужності"
+                                      Tag="Power_Factor_Total"/>
+
+                        <ComboBoxItem Content="Частота, Гц"
+                                      Tag="Frequency"/>
+
+                        <ComboBoxItem Content="Отримана енергія"
+                                      Tag="Active_Energy_Received_Out_OF_Load"/>
+
+                        <ComboBoxItem Content="Віддана енергія"
+                                      Tag="Active_Energy_Delivered_Into_Load"/>
+
+                    </ComboBox>
+
+                </StackPanel>
+
+                <Button Content="Побудувати"
+                        Width="150"
+                        Height="35"
+                        FontSize="14"
+                        Background="#303B4C"
+                        Foreground="White"
+                        VerticalAlignment="Bottom"
+                        Cursor="Hand"
+                        Click="BuildButton_Click"/>
+
+            </StackPanel>
+
+        </Border>
+
+        <Border Grid.Row="1"
+                Background="#171D29"
+                BorderBrush="#303B4C"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="10">
+
+            <oxy:PlotView x:Name="GraphPlot"/>
+
+        </Border>
+
+        <TextBlock x:Name="StatusText"
+                   Grid.Row="2"
+                   Foreground="#9AA9BE"
+                   FontSize="14"
+                   Margin="5,10,0,0"/>
+
+    </Grid>
+
+</Window>

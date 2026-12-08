@@ -36,7 +36,7 @@ namespace VoltagePractice2026.Database
             {
                 return new List<HistoryRow>();
             }
-
+            //Перевірка чи є назва пристрою з бд у масиві вибраних пристроїв
             query = query.Where(m => deviceNames.Contains(m.DeviceName));
 
             // Групування показників за пристроєм та часом
