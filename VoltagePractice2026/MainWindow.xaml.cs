@@ -6,6 +6,8 @@ using VoltagePractice2026.Modbus;
 using System.Threading.Tasks;
 using VoltagePractice2026.Telegram;
 using VoltagePractice2026.Models;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace VoltagePractice2026
 {
@@ -14,8 +16,8 @@ namespace VoltagePractice2026
         private readonly ModbusPollingService pollingService = new();
         private readonly CancellationTokenSource cancellation = new();
         private readonly DispatcherTimer uiTimer = new();
-
         private TelegramBotService? telegramBot;
+        private List<HistoryRow> graphHistory = new();
 
         public MainWindow()
         {
@@ -79,6 +81,11 @@ namespace VoltagePractice2026
             historyWindow.Owner = this;
 
             historyWindow.Show();
+        }
+
+        public void SetGraphHistory(IEnumerable<HistoryRow> history)
+        {
+            graphHistory = history.ToList();
         }
 
         private void StartTelegramBot()
@@ -155,6 +162,31 @@ namespace VoltagePractice2026
                 $"Віддана: {state.Active_Energy_Delivered_Into_Load:F2}\n\n" +
 
                 $"Час запиту: {DateTime.Now:dd.MM.yyyy HH:mm:ss}";
+        }
+
+        private void GraphButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (graphHistory.Count == 0)
+            {
+                MessageBox.Show("Спочатку завантажте записи у вікні історії");
+
+                return;
+            }
+
+            GraphWindow graphWindow = new GraphWindow(graphHistory);
+
+            graphWindow.Owner = this;
+
+            graphWindow.Show();
+        }
+
+        private void TelegramSettingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            TelegramSettingsWindow settingsWindow = new();
+
+            settingsWindow.Owner = this;
+
+            settingsWindow.ShowDialog();
         }
     }
 }

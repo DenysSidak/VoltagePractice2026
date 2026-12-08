@@ -56,28 +56,7 @@
                             Margin="0,0,10,0"
                             Cursor="Hand"
                             Click="RefreshButton_Click"/>
-
-                    <Button x:Name="GraphButton"
-                            Content="Графік"
-                            Background="#303B4C"
-                            Foreground="White"
-                            Width="130"
-                            Height="35"
-                            FontSize="14"
-                            Cursor="Hand"
-                            Click="GraphButton_Click"/>
-
-                    <Button x:Name="TelegramSettingsButton"
-                            Content="Налаштування Telegram-бота"
-                            Width="240"
-                            Height="35"
-                            FontSize="14"
-                            Background="#303B4C"
-                            Foreground="White"
-                            Margin="10,0,0,0"
-                            Cursor="Hand"
-                            Click="TelegramSettingsButton_Click"/>
-
+                    
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal">
