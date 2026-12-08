@@ -9,9 +9,23 @@
     <Viewbox Stretch="Uniform"
              HorizontalAlignment="Stretch"
              VerticalAlignment="Center">
-        
+
         <Grid Width="3740"
               Height="2160">
+
+            <Button Content="Історія"
+                    x:Name="HistoryButton"
+                    Width="180"
+                    Height="70"
+                    FontSize="30"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="40,280,0,0"
+                    Cursor="Hand"
+                    Background="#303B4C" 
+                    Foreground="White"
+                    BorderThickness="3"
+                    Click="HistoryButton_Click"/>
 
             <Viewbox>
                 <StackPanel Orientation="Horizontal"
@@ -28,31 +42,46 @@
                     <controls:NetworkAnalyzerControl
                     x:Name="SolarAnalyzer"
                     Title="Сес"/>
-            
-                <controls:NetworkAnalyzerControl
+
+                    <controls:NetworkAnalyzerControl
                     x:Name="Solar2Analyzer"
                     Title="Сес 2"/>
 
-                <controls:NetworkAnalyzerControl
+                    <controls:NetworkAnalyzerControl
                     x:Name="UzeAnalyzer"
                     Title="УЗЕ"/>
 
-                <controls:NetworkAnalyzerControl
+                    <controls:NetworkAnalyzerControl
                     x:Name="NetworkAnalyzer"
                     Title="Мережа"/>
 
-                <controls:NetworkAnalyzerControl
+                    <controls:NetworkAnalyzerControl
                     x:Name="ConsumptionAnalyzer"
                     Title="Споживання"/>
 
-                <controls:NetworkAnalyzerControl
+                    <controls:NetworkAnalyzerControl
                     x:Name="CapacitorAnalyzer"
                     Title="Конденсаторна установка"
                     TitleFontSize="20"
                     Height="710"/>
-            </StackPanel>
+                </StackPanel>
             </Viewbox>
+
+            <StackPanel Orientation="Horizontal"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Margin="20">
+                <StackPanel.Resources>
+                    <Style TargetType="Button">
+                        <Setter Property="Width" Value="150"/>
+                        <Setter Property="Height" Value="45"/>
+                        <Setter Property="Margin" Value="10"/>
+                        <Setter Property="FontSize" Value="18"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Style>
+                </StackPanel.Resources>
+            </StackPanel>
         </Grid>
     </Viewbox>
-
 </Window>

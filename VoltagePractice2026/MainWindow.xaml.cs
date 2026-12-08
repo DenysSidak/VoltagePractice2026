@@ -62,5 +62,14 @@ namespace VoltagePractice2026
             uiTimer.Stop();
             cancellation.Cancel();
         }
+
+        private void HistoryButton_Click(object sender, RoutedEventArgs e)
+        {
+            HistoryWindow historyWindow = new();
+
+            historyWindow.Owner = this;
+
+            historyWindow.Show();
+        }
     }
 }
