@@ -126,5 +126,14 @@ namespace VoltagePractice2026
 
             graphWindow.Show();
         }
+
+        private void TelegramSettingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            TelegramSettingsWindow settingsWindow = new();
+
+            settingsWindow.Owner = this;
+
+            settingsWindow.ShowDialog();
+        }
     }
 }
