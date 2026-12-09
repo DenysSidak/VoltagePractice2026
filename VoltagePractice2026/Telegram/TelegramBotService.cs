@@ -7,6 +7,8 @@ using Telegram.Bot.Polling;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
+using VoltagePractice2026.Constants;
+using VoltagePractice2026.Constants;
 
 namespace VoltagePractice2026.Telegram
 {
@@ -98,17 +100,7 @@ namespace VoltagePractice2026.Telegram
             // Відображення всіх пристроїв
             if (text == "📊 Усі пристрої")
             {
-                string[] devices =
-                {
-                    "СЕС",
-                    "СЕС 2",
-                    "Узе",
-                    "Мережа",
-                    "Споживання",
-                    "Конденсаторна установка"
-                };
-
-                foreach (string device in devices)
+                foreach (string device in DeviceNames.All)
                 {
                     string data = await getData(device);
 

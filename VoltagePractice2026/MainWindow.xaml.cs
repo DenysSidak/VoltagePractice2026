@@ -8,6 +8,7 @@ using VoltagePractice2026.Telegram;
 using VoltagePractice2026.Models;
 using System.Collections.Generic;
 using System.Linq;
+using VoltagePractice2026.Constants;
 
 namespace VoltagePractice2026
 {
@@ -33,7 +34,6 @@ namespace VoltagePractice2026
         {
             uiTimer.Start();
 
-            // Запуск Telegram-бота
             StartTelegramBot();
 
             // Запуск Modbus-сервісу
@@ -49,22 +49,22 @@ namespace VoltagePractice2026
         {
             var states = pollingService.CurrentStates;
 
-            if (states.TryGetValue("СЕС", out var solarState))
+            if (states.TryGetValue(DeviceNames.Solar, out var solarState))
                 SolarAnalyzer.DisplayState = solarState;
 
-            if (states.TryGetValue("СЕС 2", out var solar2State))
+            if (states.TryGetValue(DeviceNames.Solar2, out var solar2State))
                 Solar2Analyzer.DisplayState = solar2State;
 
-            if (states.TryGetValue("Узе", out var uzeState))
+            if (states.TryGetValue(DeviceNames.Uze, out var uzeState))
                 UzeAnalyzer.DisplayState = uzeState;
 
-            if (states.TryGetValue("Мережа", out var networkState))
+            if (states.TryGetValue(DeviceNames.Network, out var networkState))
                 NetworkAnalyzer.DisplayState = networkState;
 
-            if (states.TryGetValue("Споживання", out var consumptionState))
+            if (states.TryGetValue(DeviceNames.Consumption, out var consumptionState))
                 ConsumptionAnalyzer.DisplayState = consumptionState;
 
-            if (states.TryGetValue("Конденсаторна установка", out var capacitorState))
+            if (states.TryGetValue(DeviceNames.Capacitor, out var capacitorState))
                 CapacitorAnalyzer.DisplayState = capacitorState;
         }
 
@@ -99,10 +99,8 @@ namespace VoltagePractice2026
                 return;
             }
 
-            // Створення бота
             telegramBot = new TelegramBotService(token, deviceName => Dispatcher.InvokeAsync(() => GetDeviceData(deviceName)).Task, cancellation.Token);
 
-            // Запуск бота
             telegramBot.Start();
         }
 
@@ -111,17 +109,17 @@ namespace VoltagePractice2026
             // Отримуємо стан вибраного блоку
             NetworkAnalizerState? state = deviceName switch
             {
-                "СЕС" => SolarAnalyzer.DisplayState,
+                DeviceNames.Solar => SolarAnalyzer.DisplayState,
 
-                "СЕС 2" => Solar2Analyzer.DisplayState,
+                DeviceNames.Solar2 => Solar2Analyzer.DisplayState,
 
-                "Узе" => UzeAnalyzer.DisplayState,
+                DeviceNames.Uze => UzeAnalyzer.DisplayState,
 
-                "Мережа" => NetworkAnalyzer.DisplayState,
+                DeviceNames.Network => NetworkAnalyzer.DisplayState,
 
-                "Споживання" => ConsumptionAnalyzer.DisplayState,
+                DeviceNames.Consumption => ConsumptionAnalyzer.DisplayState,
 
-                "Конденсаторна установка" => CapacitorAnalyzer.DisplayState, _ => null
+                DeviceNames.Capacitor => CapacitorAnalyzer.DisplayState, _ => null
             };
 
             // Перевіряємо наявність даних
