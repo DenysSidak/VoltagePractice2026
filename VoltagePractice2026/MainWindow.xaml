@@ -13,19 +13,47 @@
         <Grid Width="3740"
               Height="2160">
 
-            <Button Content="Історія"
-                    x:Name="HistoryButton"
-                    Width="180"
-                    Height="70"
-                    FontSize="30"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top"
-                    Margin="40,280,0,0"
-                    Cursor="Hand"
-                    Background="#303B4C" 
-                    Foreground="White"
-                    BorderThickness="3"
-                    Click="HistoryButton_Click"/>
+            <StackPanel Orientation="Horizontal"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Margin="40,280,0,0">
+
+                <Button Content="Історія"
+            x:Name="HistoryButton"
+            Width="180"
+            Height="70"
+            FontSize="30"
+            Margin="0,0,20,0"
+            Cursor="Hand"
+            Background="#303B4C"
+            Foreground="White"
+            BorderThickness="3"
+            Click="HistoryButton_Click"/>
+
+                <Button Content="Графік"
+            x:Name="GraphButton"
+            Width="180"
+            Height="70"
+            FontSize="30"
+            Margin="0,0,20,0"
+            Cursor="Hand"
+            Background="#303B4C"
+            Foreground="White"
+            BorderThickness="3"
+            Click="GraphButton_Click"/>
+
+                <Button Content="Налаштування Telegram-бота"
+            x:Name="TelegramSettingsButton"
+            Width="480"
+            Height="70"
+            FontSize="30"
+            Cursor="Hand"
+            Background="#303B4C"
+            Foreground="White"
+            BorderThickness="3"
+            Click="TelegramSettingsButton_Click"/>
+
+            </StackPanel>
 
             <Viewbox>
                 <StackPanel Orientation="Horizontal"

@@ -3,6 +3,11 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 using VoltagePractice2026.Modbus;
+using System.Threading.Tasks;
+using VoltagePractice2026.Telegram;
+using VoltagePractice2026.Models;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace VoltagePractice2026
 {
@@ -11,6 +16,8 @@ namespace VoltagePractice2026
         private readonly ModbusPollingService pollingService = new();
         private readonly CancellationTokenSource cancellation = new();
         private readonly DispatcherTimer uiTimer = new();
+        private TelegramBotService? telegramBot;
+        private List<HistoryRow> graphHistory = new();
 
         public MainWindow()
         {
@@ -26,6 +33,10 @@ namespace VoltagePractice2026
         {
             uiTimer.Start();
 
+            // Запуск Telegram-бота
+            StartTelegramBot();
+
+            // Запуск Modbus-сервісу
             await pollingService.StartAsync(
                 App.PlcIp,
                 502,
@@ -70,6 +81,112 @@ namespace VoltagePractice2026
             historyWindow.Owner = this;
 
             historyWindow.Show();
+        }
+
+        public void SetGraphHistory(IEnumerable<HistoryRow> history)
+        {
+            graphHistory = history.ToList();
+        }
+
+        private void StartTelegramBot()
+        {
+            // Отримання токена
+            string? token = Environment.GetEnvironmentVariable("VOLTAGE_BOT_TOKEN", EnvironmentVariableTarget.User);
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                MessageBox.Show("Не знайдено токен Telegram-бота");
+                return;
+            }
+
+            // Створення бота
+            telegramBot = new TelegramBotService(token, deviceName => Dispatcher.InvokeAsync(() => GetDeviceData(deviceName)).Task, cancellation.Token);
+
+            // Запуск бота
+            telegramBot.Start();
+        }
+
+        private string GetDeviceData(string deviceName)
+        {
+            // Отримуємо стан вибраного блоку
+            NetworkAnalizerState? state = deviceName switch
+            {
+                "СЕС" => SolarAnalyzer.DisplayState,
+
+                "СЕС 2" => Solar2Analyzer.DisplayState,
+
+                "Узе" => UzeAnalyzer.DisplayState,
+
+                "Мережа" => NetworkAnalyzer.DisplayState,
+
+                "Споживання" => ConsumptionAnalyzer.DisplayState,
+
+                "Конденсаторна установка" => CapacitorAnalyzer.DisplayState, _ => null
+            };
+
+            // Перевіряємо наявність даних
+            if (state == null)
+            {
+                return $"{deviceName}: дані відсутні";
+            }
+
+            // Формуємо текст повідомлення
+            return
+                $"📊 {deviceName}\n\n" +
+
+                $"🔌 Струм:\n" +
+                $"A: {state.Current_A:F2} А\n" +
+                $"B: {state.Current_B:F2} А\n" +
+                $"C: {state.Current_C:F2} А\n\n" +
+
+                $"⚡ Лінійна напруга:\n" +
+                $"A-B: {state.Voltage_A_B:F2} В\n" +
+                $"B-C: {state.Voltage_B_C:F2} В\n" +
+                $"C-A: {state.Voltage_C_A:F2} В\n\n" +
+
+                $"⚡ Фазна напруга:\n" +
+                $"A-N: {state.Voltage_A_N:F2} В\n" +
+                $"B-N: {state.Voltage_B_N:F2} В\n" +
+                $"C-N: {state.Voltage_C_N:F2} В\n\n" +
+
+                $"📈 Потужність:\n" +
+                $"Активна: {state.Active_Power_Total:F2} Вт\n" +
+                $"Реактивна: {state.Reactive_Power_Total:F2} вар\n" +
+                $"Повна: {state.Apparent_Power_Total:F2} ВА\n" +
+                $"Коефіцієнт: {state.Power_Factor_Total:F2}\n\n" +
+
+                $"Частота: {state.Frequency:F2} Гц\n\n" +
+
+                $"🔋 Енергія:\n" +
+                $"Отримана: {state.Active_Energy_Received_Out_OF_Load:F2}\n" +
+                $"Віддана: {state.Active_Energy_Delivered_Into_Load:F2}\n\n" +
+
+                $"Час запиту: {DateTime.Now:dd.MM.yyyy HH:mm:ss}";
+        }
+
+        private void GraphButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (graphHistory.Count == 0)
+            {
+                MessageBox.Show("Спочатку завантажте записи у вікні історії");
+
+                return;
+            }
+
+            GraphWindow graphWindow = new GraphWindow(graphHistory);
+
+            graphWindow.Owner = this;
+
+            graphWindow.Show();
+        }
+
+        private void TelegramSettingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            TelegramSettingsWindow settingsWindow = new();
+
+            settingsWindow.Owner = this;
+
+            settingsWindow.ShowDialog();
         }
     }
 }

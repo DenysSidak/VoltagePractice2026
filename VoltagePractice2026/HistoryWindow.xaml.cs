@@ -103,28 +103,14 @@ namespace VoltagePractice2026
             }
             finally
             {
+                // Передаємо записи у головне вікно
+                if (Owner is MainWindow mainWindow)
+                {
+                    mainWindow.SetGraphHistory(HistoryGrid.Items.OfType<HistoryRow>());
+                }
+
                 RefreshButton.IsEnabled = true;
             }
-        }
-        private void GraphButton_Click(object sender, RoutedEventArgs e)
-        {
-            // Отримуємо всі записи з таблиці історії
-            var history = HistoryGrid.Items.OfType<HistoryRow>().ToList();
-
-            // Перевіряємо наявність записів
-            if (history.Count == 0)
-            {
-                MessageBox.Show("Немає даних для побудови графіка");
-
-                return;
-            }
-
-            // Передаємо записи у вікно графіка
-            GraphWindow graphWindow = new GraphWindow(history);
-
-            graphWindow.Owner = this;
-
-            graphWindow.Show();
         }
     }
 }
