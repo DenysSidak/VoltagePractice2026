@@ -9,6 +9,8 @@ using VoltagePractice2026.Models;
 using System.Collections.Generic;
 using System.Linq;
 using VoltagePractice2026.Constants;
+using System.Diagnostics;
+using VoltagePractice2026.Database;
 
 namespace VoltagePractice2026
 {
@@ -35,6 +37,8 @@ namespace VoltagePractice2026
             uiTimer.Start();
 
             StartTelegramBot();
+
+            _ = SaveMinutesAsync(cancellation.Token);
 
             // Запуск Modbus-сервісу
             await pollingService.StartAsync(
@@ -186,5 +190,58 @@ namespace VoltagePractice2026
 
             settingsWindow.ShowDialog();
         }
+
+
+        private async Task SaveMinutesAsync(CancellationToken cancellationToken)
+        {
+            var databaseService = new DatabaseService();
+
+            // Вимірювання, які очікують запису
+            var pending = new List<Measurement>();
+
+            // Таймер на одну хвилину
+            using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
+
+            try
+            {
+                while (await timer.WaitForNextTickAsync(
+                    cancellationToken).ConfigureAwait(false))
+                {
+                    // Отримання середніх показників
+                    var measurements = pollingService.Aggregator.DrainAverages();
+
+                    pending.AddRange(measurements);
+
+                    if (pending.Count == 0)
+                        continue;
+
+                    try
+                    {
+                        // Запис у PostgreSQL
+                        await databaseService.WriteAsync(pending,cancellationToken);
+
+                        Debug.WriteLine($"Записано в БД: {pending.Count}");
+
+                        // Очищення після успішного запису
+                        pending.Clear();
+                    }
+                    catch (OperationCanceledException)
+                        when (cancellationToken.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"Помилка запису в БД: {ex.Message}");
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested)
+            {
+                // Завершення роботи при закритті програми
+            }
+        }
+
     }
 }

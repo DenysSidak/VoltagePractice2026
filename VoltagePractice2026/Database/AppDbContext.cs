@@ -17,7 +17,7 @@ namespace VoltagePractice2026.Database
                 Port = 5432,
                 Database = "voltage_db",
                 Username = "postgres",
-                Password = Environment.GetEnvironmentVariable("VOLTAGE_DB_PASSWORD")
+                Password = Environment.GetEnvironmentVariable("VOLTAGE_DB_PASSWORD", EnvironmentVariableTarget.User)
             }.ConnectionString;
 
             optionsBuilder.UseNpgsql(connectionString);
