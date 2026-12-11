@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VoltagePractice2026.Models;
+using System.Threading;
 
 namespace VoltagePractice2026.Database
 {
@@ -92,6 +93,23 @@ namespace VoltagePractice2026.Database
 
                 // Виконання LINQ-запиту
                 .ToListAsync();
+        }
+
+        public async Task WriteAsync(IEnumerable<Measurement> measurements,CancellationToken cancellationToken = default)
+        {
+            await using var db = new AppDbContext();
+
+            var rows = measurements.Select(m => new Measurement
+            {
+                DeviceName = m.DeviceName,
+                ParameterName = m.ParameterName,
+                Value = m.Value,
+                RecordedAt = m.RecordedAt
+            });
+
+            db.Measurements.AddRange(rows);
+
+            await db.SaveChangesAsync(cancellationToken);
         }
     }
 }
