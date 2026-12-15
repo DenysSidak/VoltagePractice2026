@@ -1,6 +1,10 @@
-﻿using System.Data;
-using System.Text;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using VoltagePractice2026.Constants;
+using VoltagePractice2026.Models;
 using VoltagePractice2026.Mobile.Services;
 
 namespace VoltagePractice2026.Mobile;
@@ -9,72 +13,115 @@ public partial class MainPage : ContentPage
 {
     private readonly ApiService apiService = new();
 
+    private CancellationTokenSource? cancellation;
+
     public MainPage()
     {
         InitializeComponent();
+
+        UpdateDevices();
     }
 
-    private async void LoadButton_Clicked(
-        object sender, EventArgs e)
+    protected override async void OnAppearing()
     {
-        LoadButton.IsEnabled = false;
-        StatusLabel.Text = "Підключення...";
-        StatusLabel.TextColor = Colors.Orange;
+        base.OnAppearing();
+
+        if (cancellation != null)
+            return;
+
+        var source = new CancellationTokenSource();
+        cancellation = source;
 
         try
         {
-            var states = await apiService.GetCurrentAsync();
+            await UpdateLoopAsync(source.Token);
+        }
+        catch (OperationCanceledException)
+            when (source.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            if (cancellation == source)
+                cancellation = null;
+
+            source.Dispose();
+        }
+    }
+
+    protected override void OnDisappearing()
+    {
+        var source = cancellation;
+        cancellation = null;
+
+        source?.Cancel();
+
+        base.OnDisappearing();
+    }
+
+    private async Task UpdateLoopAsync(CancellationToken cancellationToken)
+    {
+        while (!cancellationToken.IsCancellationRequested)
+        {
+            await LoadDataAsync(cancellationToken);
+
+            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+        }
+    }
+
+    private async Task LoadDataAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var states = await apiService.GetCurrentAsync(cancellationToken);
+
+            cancellationToken.ThrowIfCancellationRequested();
+
+            UpdateDevices(states);
 
             StatusLabel.Text = "API доступний";
             StatusLabel.TextColor = Colors.LightGreen;
 
-            var text = new StringBuilder();
+            LastUpdateLabel.Text = $"Останнє оновлення: {DateTime.Now:HH:mm:ss}";
 
-            foreach (var device in DeviceNames.All)
-            {
-                if (!states.TryGetValue(device, out var state))
-                    continue;
-
-                text.AppendLine(device);
-                text.AppendLine("--------------------");
-
-                text.AppendLine(
-                    $"Струм A: {FormatValue(state.Current_A)} А");
-
-                text.AppendLine(
-                    $"Струм B: {FormatValue(state.Current_B)} А");
-
-                text.AppendLine(
-                    $"Струм C: {FormatValue(state.Current_C)} А");
-
-                text.AppendLine(
-                    $"Напруга: {FormatValue(state.Voltage_A_N)} В");
-
-                text.AppendLine(
-                    $"Частота: {FormatValue(state.Frequency)} Гц");
-
-                text.AppendLine();
-            }
-
-            DataLabel.Text = text.Length > 0
-                ? text.ToString()
-                : "Дані відсутні";
+            ErrorLabel.IsVisible = false;
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception ex)
         {
-            StatusLabel.Text = "Помилка підключення";
+            cancellationToken.ThrowIfCancellationRequested();
+
+            StatusLabel.Text = "Немає з'єднання";
             StatusLabel.TextColor = Colors.Red;
 
-            DataLabel.Text = ex.Message;
-        }
-        finally
-        {
-            LoadButton.IsEnabled = true;
+            LastUpdateLabel.Text = "Очікування підключення...";
+
+            ErrorLabel.Text = ex.Message;
+            ErrorLabel.IsVisible = true;
+
+            UpdateDevices();
         }
     }
 
-    private static string FormatValue(double? value)
+    private void UpdateDevices(Dictionary<string, NetworkAnalyzerDto>? states = null)
     {
-        return value?.ToString("F2") ?? "—";
+        DevicesView.ItemsSource = DeviceNames.All
+            .Select(device =>
+                new KeyValuePair<string, NetworkAnalyzerDto>(
+                    device,
+                    states != null &&
+                    states.TryGetValue(device, out var state)
+                        ? state
+                        : new NetworkAnalyzerDto()))
+            .ToList();
+    }
+
+    private async void HistoryButton_Clicked(object sender, EventArgs e)
+    {
+        await Navigation.PushModalAsync(new HistoryPage());
     }
 }
