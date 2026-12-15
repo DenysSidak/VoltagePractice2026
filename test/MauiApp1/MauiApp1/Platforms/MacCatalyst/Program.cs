@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace VoltagePractice2026.Mobile
+namespace MauiApp1
 {
     public class Program
     {

@@ -45,6 +45,27 @@ public class ModbusReader
 
         return result;
     }
+
+    public async Task<int> ReadCounterAsync(string ipAddress, int port, byte unitId)
+    {
+        using var client = new TcpClient();
+
+        await client.ConnectAsync(ipAddress, port);
+
+        var factory = new ModbusFactory();
+        using var master = factory.CreateMaster(client);
+
+        ushort[] registers = await master.ReadHoldingRegistersAsync(
+            unitId,
+            28223,
+            2);
+
+        int counter = (registers[0] << 16) | registers[1];
+
+        return counter;
+    }
+
+
     public static ConcurrentDictionary<string, NetworkAnalizerState> CreateEmptyStates()
     {
         var result = new ConcurrentDictionary<string, NetworkAnalizerState>();

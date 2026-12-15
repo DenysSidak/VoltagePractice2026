@@ -57,12 +57,21 @@ namespace VoltagePractice2026
             }
 
             // Запуск Modbus-сервісу
-            await pollingService.StartAsync(
-                App.PlcIp,
-                502,
-                1,
-                TimeSpan.FromSeconds(1),
-                cancellation.Token);
+            await Task.WhenAll(
+                pollingService.StartAsync(
+                    "127.0.0.1",
+                    502,
+                    1,
+                    TimeSpan.FromSeconds(1),
+                    cancellation.Token),
+
+                pollingService.StartCounterTestAsync(
+                    "192.168.1.101",
+                    502,
+                    1,
+                    TimeSpan.FromSeconds(1),
+                    cancellation.Token)
+            );
         }
 
         private void UpdateControls(object? sender, EventArgs e)

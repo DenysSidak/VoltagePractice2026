@@ -1,6 +1,6 @@
 using Foundation;
 
-namespace VoltagePractice2026.Mobile
+namespace MauiApp1
 {
     [Register("SceneDelegate")]
     public class SceneDelegate : MauiUISceneDelegate

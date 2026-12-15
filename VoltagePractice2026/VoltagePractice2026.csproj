@@ -22,4 +22,12 @@
 	    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Constants\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\VoltagePractice2026.Shared\VoltagePractice2026.Shared.csproj" />
+    </ItemGroup>
+
 </Project>
