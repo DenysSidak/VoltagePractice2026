@@ -48,10 +48,21 @@
                         Height="70"
                         FontSize="30"
                         Cursor="Hand"
+                        Margin="0,0,20,0"
                         Background="#303B4C"
                         Foreground="White"
                         BorderThickness="3"
                         Click="TelegramSettingsButton_Click"/>
+
+                <Button Content="Користувачі"
+                        Click="UsersButton_Click"
+                        Width="280"
+                        Height="70"
+                        FontSize="30"
+                        Cursor="Hand"
+                        Background="#303B4C"
+                        Foreground="White"
+                        BorderThickness="3"/>
 
             </StackPanel>
 

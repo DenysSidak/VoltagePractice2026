@@ -226,6 +226,15 @@ namespace VoltagePractice2026
             settingsWindow.ShowDialog();
         }
 
+        private void UsersButton_Click(object sender, RoutedEventArgs e)
+        {
+            var window = new UsersWindow
+            {
+                Owner = this
+            };
+
+            window.ShowDialog();
+        }
 
         private async Task SaveMinutesAsync(CancellationToken cancellationToken)
         {
@@ -239,8 +248,7 @@ namespace VoltagePractice2026
 
             try
             {
-                while (await timer.WaitForNextTickAsync(
-                    cancellationToken).ConfigureAwait(false))
+                while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
                 {
                     // Отримання середніх показників
                     var measurements = pollingService.Aggregator.DrainAverages();
