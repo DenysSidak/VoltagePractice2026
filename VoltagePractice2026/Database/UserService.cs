@@ -47,18 +47,21 @@ public class UserService
         await db.SaveChangesAsync();
     }
 
-    public async Task<bool> ValidateUserAsync(string username, string password)
+    public async Task<long?> AuthenticateAsync(string username, string password)
     {
         using var db = new AppDbContext();
 
         username = username.Trim().ToLowerInvariant();
 
-        var user = await db.Users.FirstOrDefaultAsync(x => x.Username == username && x.IsActive);
+        var user = await db.Users.FirstOrDefaultAsync(x =>x.Username == username && x.IsActive);
 
         if (user == null)
-            return false;
+            return null;
 
         var result = passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password);
+
+        if (result == PasswordVerificationResult.Failed)
+            return null;
 
         if (result == PasswordVerificationResult.SuccessRehashNeeded)
         {
@@ -67,7 +70,20 @@ public class UserService
             await db.SaveChangesAsync();
         }
 
-        return result != PasswordVerificationResult.Failed;
+        return user.Id;
+    }
+
+    public async Task<bool> IsActiveAsync(long userId)
+    {
+        using var db = new AppDbContext();
+
+        return await db.Users.AnyAsync(x => x.Id == userId && x.IsActive);
+    }
+
+    public async Task<bool> ValidateUserAsync(
+        string username, string password)
+    {
+        return await AuthenticateAsync(username, password) != null;
     }
 
     public async Task SetActiveAsync(long id, bool isActive)

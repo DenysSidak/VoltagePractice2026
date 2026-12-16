@@ -1,14 +1,22 @@
-﻿using System;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity.Data;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
 using VoltagePractice2026.Constants;
 using VoltagePractice2026.Database;
 using VoltagePractice2026.Modbus;
 using VoltagePractice2026.Models;
+using System.Security.Cryptography.X509Certificates;
+using System.Linq;
 
 namespace VoltagePractice2026.Api;
 
@@ -24,16 +32,108 @@ internal class VoltageApiService
         // Створення сервера
         var builder = WebApplication.CreateBuilder();
 
+        builder.Services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = 429;
+
+            options.AddFixedWindowLimiter("login", limiter =>
+            {
+                limiter.PermitLimit = 5;
+                limiter.Window = TimeSpan.FromMinutes(1);
+                limiter.QueueLimit = 0;
+                limiter.AutoReplenishment = true;
+            });
+        });
+
         // Порт сервера
+        string? thumbprint = Environment.GetEnvironmentVariable("VOLTAGE_TLS_CERT_THUMBPRINT", EnvironmentVariableTarget.User);
+
+        using var store = new X509Store(StoreName.My, StoreLocation.CurrentUser);
+
+        store.Open(OpenFlags.ReadOnly);
+
+        var certificate = store.Certificates.Find(X509FindType.FindByThumbprint, thumbprint ?? "", false).OfType<X509Certificate2>().FirstOrDefault(x => x.HasPrivateKey) ?? throw new InvalidOperationException("HTTPS-сертифікат не знайдено");
+
         builder.WebHost.ConfigureKestrel(options =>
         {
-            options.ListenLocalhost(5050);
+            options.ListenLocalhost(5051, listenOptions =>
+            {
+                listenOptions.UseHttps(certificate);
+            });
         });
 
         var webApp = builder.Build();
 
+        webApp.UseRouting();
+        webApp.UseRateLimiter();
+
+        var userService = new UserService();
+
+        var sessions = new ConcurrentDictionary<string, (long UserId, DateTime ExpiresAt)>();
+
+        webApp.MapPost("/api/login", async (LoginRequest request) =>
+        {
+            if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrEmpty(request.Password) || request.Username.Length > 100 || request.Password.Length > 128)
+            {
+                return Results.BadRequest();
+            }
+
+            var userId = await userService.AuthenticateAsync(request.Username, request.Password);
+
+            if (userId == null)
+                return Results.Unauthorized();
+
+            // Видалення прострочених токенів
+            foreach (var session in sessions)
+            {
+                if (session.Value.ExpiresAt <= DateTime.UtcNow)
+                    sessions.TryRemove(session.Key, out _);
+            }
+
+            // Генерація випадкового токена
+            string token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+
+            DateTime expiresAt = DateTime.UtcNow.AddHours(8);
+
+            sessions[token] = (userId.Value, expiresAt);
+
+            return Results.Ok(new
+            {
+                Token = token,
+                ExpiresAt = expiresAt
+            });
+        }).RequireRateLimiting("login");
+
+        var protectedApi = webApp.MapGroup("/api");
+
+        protectedApi.AddEndpointFilter(async (context, next) =>
+        {
+            string authorization = context.HttpContext.Request.Headers["Authorization"].ToString();
+
+            if (!AuthenticationHeaderValue.TryParse(authorization, out var header) || !header.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(header.Parameter))
+            {
+                return Results.Unauthorized();
+            }
+
+            string token = header.Parameter;
+
+            if (!sessions.TryGetValue(token, out var session))
+                return Results.Unauthorized();
+
+            if (session.ExpiresAt <= DateTime.UtcNow || !await userService.IsActiveAsync(session.UserId))
+            {
+                sessions.TryRemove(token, out _);
+
+                return Results.Unauthorized();
+            }
+
+            context.HttpContext.Items["AccessToken"] = token;
+
+            return await next(context);
+        });
+
         // Перевірка роботи API
-        webApp.MapGet("/api/status", () =>
+        protectedApi.MapGet("/status", () =>
         {
             return Results.Ok(new
             {
@@ -43,13 +143,13 @@ internal class VoltageApiService
         });
 
         // Отримання списку пристроїв
-        webApp.MapGet("/api/devices", () =>
+        protectedApi.MapGet("/devices", () =>
         {
             return Results.Ok(DeviceNames.All);
         });
 
         // Отримання поточних показників
-        webApp.MapGet("/api/current", () =>
+        protectedApi.MapGet("/current", () =>
         {
             var states = pollingService.CurrentStates;
 
@@ -66,7 +166,7 @@ internal class VoltageApiService
         });
 
         // Отримання історії з PostgreSQL
-        webApp.MapGet("/api/history", async (DateOnly? date, string? device) =>
+        protectedApi.MapGet("/history", async (DateOnly? date, string? device) =>
         {
             DateTime selectedDate = date?.ToDateTime(TimeOnly.MinValue) ?? DateTime.Today;
 
@@ -82,6 +182,16 @@ internal class VoltageApiService
             var history = await databaseService.ReadHistoryAsync(selectedDate, devices);
 
             return Results.Ok(history);
+        });
+
+        protectedApi.MapPost("/logout", (HttpContext context) =>
+        {
+            if (context.Items["AccessToken"] is string token)
+            {
+                sessions.TryRemove(token, out _);
+            }
+
+            return Results.Ok();
         });
 
         // Запуск сервера
@@ -114,4 +224,8 @@ internal class VoltageApiService
             app = null;
         }
     }
+
+    public record LoginRequest(
+    string? Username,
+    string? Password);
 }

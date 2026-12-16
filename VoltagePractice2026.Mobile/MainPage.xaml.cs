@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using VoltagePractice2026.Constants;
 using VoltagePractice2026.Models;
 using VoltagePractice2026.Mobile.Services;
+using System.Net.Http;
 
 namespace VoltagePractice2026.Mobile;
 
@@ -91,6 +92,20 @@ public partial class MainPage : ContentPage
         {
             throw;
         }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            apiService.ClearSession();
+
+            if (Window is not null)
+            {
+                Window.Page = new LoginPage();
+            }
+
+            return;
+        }
         catch (Exception ex)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -109,19 +124,36 @@ public partial class MainPage : ContentPage
 
     private void UpdateDevices(Dictionary<string, NetworkAnalyzerDto>? states = null)
     {
-        DevicesView.ItemsSource = DeviceNames.All
-            .Select(device =>
-                new KeyValuePair<string, NetworkAnalyzerDto>(
-                    device,
-                    states != null &&
-                    states.TryGetValue(device, out var state)
-                        ? state
-                        : new NetworkAnalyzerDto()))
-            .ToList();
+        DevicesView.ItemsSource = DeviceNames.All.Select(device => new KeyValuePair<string, NetworkAnalyzerDto>(device, states != null && states.TryGetValue(device, out var state) ? state : new NetworkAnalyzerDto())).ToList();
     }
 
     private async void HistoryButton_Clicked(object sender, EventArgs e)
     {
         await Navigation.PushModalAsync(new HistoryPage());
+    }
+
+    private async void LogoutButton_Clicked(object sender, EventArgs e)
+    {
+        bool result = await DisplayAlertAsync("Вихід", "Ви дійсно бажаєте вийти?", "Так", "Ні");
+
+        if (!result)
+            return;
+
+        LogoutButton.IsEnabled = false;
+
+        // Зупиняємо автоматичне оновлення
+        cancellation?.Cancel();
+
+        bool revoked = await apiService.LogoutAsync();
+
+        if (!revoked)
+        {
+            await DisplayAlertAsync("З'єднання відсутнє", "Ви вийшли з облікового запису на телефоні, " + "але сервер не підтвердив видалення токена.", "OK");
+        }
+
+        if (Window is not null)
+        {
+            Window.Page = new LoginPage();
+        }
     }
 }

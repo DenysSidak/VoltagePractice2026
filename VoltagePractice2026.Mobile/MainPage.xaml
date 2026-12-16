@@ -84,13 +84,29 @@
                    FontSize="12"
                    HorizontalOptions="Center"/>
 
-            <Button Text="Історія"
-                    BackgroundColor="#303B4C"
-                    TextColor="White"
-                    FontSize="16"
-                    HeightRequest="45"
-                    CornerRadius="8"
-                    Clicked="HistoryButton_Clicked"/>
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="10">
+
+                <Button Grid.Column="0"
+                        Text="Історія"
+                        BackgroundColor="#303B4C"
+                        TextColor="White"
+                        FontSize="16"
+                        HeightRequest="45"
+                        CornerRadius="8"
+                        Clicked="HistoryButton_Clicked"/>
+
+                <Button Grid.Column="1"
+                        x:Name="LogoutButton"
+                        Text="Вийти"
+                        BackgroundColor="#693438"
+                        TextColor="White"
+                        FontSize="16"
+                        HeightRequest="45"
+                        CornerRadius="8"
+                        Clicked="LogoutButton_Clicked"/>
+
+            </Grid>
 
             <Label x:Name="ErrorLabel"
                    TextColor="#FF7070"

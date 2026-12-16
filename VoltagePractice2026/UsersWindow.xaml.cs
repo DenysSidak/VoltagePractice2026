@@ -15,8 +15,7 @@ public partial class UsersWindow : Window
         InitializeComponent();
     }
 
-    private async void UsersWindow_Loaded(
-        object sender, RoutedEventArgs e)
+    private async void UsersWindow_Loaded(object sender, RoutedEventArgs e)
     {
         await ExecuteAsync(LoadUsersAsync);
     }
@@ -27,19 +26,15 @@ public partial class UsersWindow : Window
 
         UsersGrid.ItemsSource = users;
 
-        StatusText.Text =
-            $"Кількість користувачів: {users.Count}";
+        StatusText.Text = $"Кількість користувачів: {users.Count}";
     }
 
     // Створення користувача
-    private async void CreateButton_Click(
-        object sender, RoutedEventArgs e)
+    private async void CreateButton_Click(object sender, RoutedEventArgs e)
     {
         await ExecuteAsync(async () =>
         {
-            await userService.CreateUserAsync(
-                UsernameBox.Text,
-                PasswordInput.Password);
+            await userService.CreateUserAsync(UsernameBox.Text, PasswordInput.Password);
 
             UsernameBox.Clear();
             PasswordInput.Clear();
@@ -49,22 +44,19 @@ public partial class UsersWindow : Window
     }
 
     // Оновлення таблиці
-    private async void RefreshButton_Click(
-        object sender, RoutedEventArgs e)
+    private async void RefreshButton_Click(object sender, RoutedEventArgs e)
     {
         await ExecuteAsync(LoadUsersAsync);
     }
 
     // Розблокування
-    private async void ActivateButton_Click(
-        object sender, RoutedEventArgs e)
+    private async void ActivateButton_Click(object sender, RoutedEventArgs e)
     {
         await ChangeStatusAsync(true);
     }
 
     // Блокування
-    private async void BlockButton_Click(
-        object sender, RoutedEventArgs e)
+    private async void BlockButton_Click(object sender, RoutedEventArgs e)
     {
         await ChangeStatusAsync(false);
     }
@@ -79,16 +71,14 @@ public partial class UsersWindow : Window
 
         await ExecuteAsync(async () =>
         {
-            await userService.SetActiveAsync(
-                user.Id, isActive);
+            await userService.SetActiveAsync(user.Id, isActive);
 
             await LoadUsersAsync();
         });
     }
 
     // Видалення користувача
-    private async void DeleteButton_Click(
-        object sender, RoutedEventArgs e)
+    private async void DeleteButton_Click(object sender, RoutedEventArgs e)
     {
         if (UsersGrid.SelectedItem is not User user)
         {
