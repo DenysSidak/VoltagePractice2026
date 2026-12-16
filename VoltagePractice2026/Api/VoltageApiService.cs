@@ -56,6 +56,8 @@ internal class VoltageApiService
 
         builder.WebHost.ConfigureKestrel(options =>
         {
+            options.ListenLocalhost(5050);
+
             options.ListenLocalhost(5051, listenOptions =>
             {
                 listenOptions.UseHttps(certificate);

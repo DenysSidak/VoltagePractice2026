@@ -10,6 +10,7 @@ using VoltagePractice2026.Models;
 using Microsoft.Maui.Storage;
 using System.Net.Security;
 using System.Security.Cryptography;
+using Microsoft.Maui.Devices;
 
 namespace VoltagePractice2026.Mobile.Services;
 
@@ -19,6 +20,16 @@ public class ApiService
 
     private static HttpClient CreateHttpClient()
     {
+        if (DeviceInfo.Current.DeviceType == DeviceType.Physical)
+        {
+            return new HttpClient
+            {
+                BaseAddress = new Uri("https://bohdanv15.taild57b45.ts.net/"),
+
+                Timeout = TimeSpan.FromSeconds(10)
+            };
+        }
+
         var handler = new HttpClientHandler();
 
 #if DEBUG

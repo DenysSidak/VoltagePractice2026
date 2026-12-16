@@ -1,12 +1,13 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using VoltagePractice2026.Constants;
 using VoltagePractice2026.Models;
 using VoltagePractice2026.Mobile.Services;
-using System.Net.Http;
 
 namespace VoltagePractice2026.Mobile;
 
@@ -16,13 +17,48 @@ public partial class MainPage : ContentPage
 
     private CancellationTokenSource? cancellation;
 
+    private readonly Dictionary<string, View> cards = new();
+
+    private Dictionary<string, NetworkAnalyzerDto> states = new();
+
+    private readonly NetworkAnalyzerDto emptyState = new();
+
+    private string? selectedDevice;
+
     public MainPage()
     {
         InitializeComponent();
 
-        UpdateDevices();
+        InitializeDevices();
     }
 
+    // Створення карток пристроїв
+    private void InitializeDevices()
+    {
+        var template =
+            (DataTemplate)Resources["DeviceCardTemplate"];
+
+        foreach (var name in DeviceNames.All)
+        {
+            var card = (View)template.CreateContent();
+
+            card.BindingContext =
+                new KeyValuePair<string, NetworkAnalyzerDto>(
+                    name, emptyState);
+
+            var tap = new TapGestureRecognizer();
+
+            tap.Tapped += (_, _) => ShowDetails(name);
+
+            card.GestureRecognizers.Add(tap);
+
+            cards.Add(name, card);
+
+            DevicesList.Children.Add(card);
+        }
+    }
+
+    // Запуск автоматичного оновлення
     protected override async void OnAppearing()
     {
         base.OnAppearing();
@@ -31,6 +67,7 @@ public partial class MainPage : ContentPage
             return;
 
         var source = new CancellationTokenSource();
+
         cancellation = source;
 
         try
@@ -50,9 +87,11 @@ public partial class MainPage : ContentPage
         }
     }
 
+    // Зупинка автоматичного оновлення
     protected override void OnDisappearing()
     {
         var source = cancellation;
+
         cancellation = null;
 
         source?.Cancel();
@@ -60,30 +99,38 @@ public partial class MainPage : ContentPage
         base.OnDisappearing();
     }
 
-    private async Task UpdateLoopAsync(CancellationToken cancellationToken)
+    // Цикл оновлення
+    private async Task UpdateLoopAsync(
+        CancellationToken cancellationToken)
     {
         while (!cancellationToken.IsCancellationRequested)
         {
             await LoadDataAsync(cancellationToken);
 
-            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+            await Task.Delay(
+                TimeSpan.FromSeconds(1),
+                cancellationToken);
         }
     }
 
-    private async Task LoadDataAsync(CancellationToken cancellationToken)
+    // Отримання показників від API
+    private async Task LoadDataAsync(
+        CancellationToken cancellationToken)
     {
         try
         {
-            var states = await apiService.GetCurrentAsync(cancellationToken);
+            var data = await apiService
+                .GetCurrentAsync(cancellationToken);
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            UpdateDevices(states);
+            UpdateDevices(data);
 
             StatusLabel.Text = "API доступний";
             StatusLabel.TextColor = Colors.LightGreen;
 
-            LastUpdateLabel.Text = $"Останнє оновлення: {DateTime.Now:HH:mm:ss}";
+            LastUpdateLabel.Text =
+                $"Останнє оновлення: {DateTime.Now:HH:mm:ss}";
 
             ErrorLabel.IsVisible = false;
         }
@@ -93,18 +140,18 @@ public partial class MainPage : ContentPage
             throw;
         }
         catch (HttpRequestException ex)
-            when (ex.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             apiService.ClearSession();
 
+            cancellation?.Cancel();
+
             if (Window is not null)
             {
                 Window.Page = new LoginPage();
             }
-
-            return;
         }
         catch (Exception ex)
         {
@@ -113,7 +160,8 @@ public partial class MainPage : ContentPage
             StatusLabel.Text = "Немає з'єднання";
             StatusLabel.TextColor = Colors.Red;
 
-            LastUpdateLabel.Text = "Очікування підключення...";
+            LastUpdateLabel.Text =
+                "Очікування підключення...";
 
             ErrorLabel.Text = ex.Message;
             ErrorLabel.IsVisible = true;
@@ -122,33 +170,122 @@ public partial class MainPage : ContentPage
         }
     }
 
-    private void UpdateDevices(Dictionary<string, NetworkAnalyzerDto>? states = null)
+    // Отримання стану конкретного пристрою
+    private NetworkAnalyzerDto GetState(string device)
     {
-        DevicesView.ItemsSource = DeviceNames.All.Select(device => new KeyValuePair<string, NetworkAnalyzerDto>(device, states != null && states.TryGetValue(device, out var state) ? state : new NetworkAnalyzerDto())).ToList();
+        return states.TryGetValue(device, out var state)
+            ? state
+            : emptyState;
     }
 
-    private async void HistoryButton_Clicked(object sender, EventArgs e)
+    // Оновлення наявних карток
+    private void UpdateDevices(
+        Dictionary<string, NetworkAnalyzerDto>? data = null)
+    {
+        states = data ?? new();
+
+        foreach (var card in cards)
+        {
+            card.Value.BindingContext =
+                new KeyValuePair<string, NetworkAnalyzerDto>(
+                    card.Key,
+                    GetState(card.Key));
+        }
+
+        // Оновлення відкритого пристрою
+        if (selectedDevice != null)
+        {
+            DetailsCard.BindingContext =
+                GetState(selectedDevice);
+        }
+    }
+
+    // Відкриття детальних показників
+    private async void ShowDetails(string device)
+    {
+        selectedDevice = device;
+
+        DetailsTitle.Text = device;
+
+        DetailsCard.BindingContext = GetState(device);
+
+        DevicesScroll.IsVisible = false;
+
+        MainActions.IsVisible = false;
+
+        DetailsScroll.IsVisible = true;
+
+        BackButton.IsVisible = true;
+
+        await DetailsScroll.ScrollToAsync(0, 0, false);
+    }
+
+    // Повернення до списку
+    private void ShowDevices()
+    {
+        selectedDevice = null;
+
+        DetailsScroll.IsVisible = false;
+
+        BackButton.IsVisible = false;
+
+        DevicesScroll.IsVisible = true;
+
+        MainActions.IsVisible = true;
+    }
+
+    private void BackButton_Clicked(
+        object sender, EventArgs e)
+    {
+        ShowDevices();
+    }
+
+    // Системна кнопка Назад на Android
+    protected override bool OnBackButtonPressed()
+    {
+        if (selectedDevice != null)
+        {
+            ShowDevices();
+
+            return true;
+        }
+
+        return base.OnBackButtonPressed();
+    }
+
+    // Відкриття історії
+    private async void HistoryButton_Clicked(
+        object sender, EventArgs e)
     {
         await Navigation.PushModalAsync(new HistoryPage());
     }
 
-    private async void LogoutButton_Clicked(object sender, EventArgs e)
+    // Вихід з облікового запису
+    private async void LogoutButton_Clicked(
+        object sender, EventArgs e)
     {
-        bool result = await DisplayAlertAsync("Вихід", "Ви дійсно бажаєте вийти?", "Так", "Ні");
+        bool result = await DisplayAlertAsync(
+            "Вихід",
+            "Ви дійсно бажаєте вийти?",
+            "Так",
+            "Ні");
 
         if (!result)
             return;
 
         LogoutButton.IsEnabled = false;
 
-        // Зупиняємо автоматичне оновлення
         cancellation?.Cancel();
 
         bool revoked = await apiService.LogoutAsync();
 
         if (!revoked)
         {
-            await DisplayAlertAsync("З'єднання відсутнє", "Ви вийшли з облікового запису на телефоні, " + "але сервер не підтвердив видалення токена.", "OK");
+            await DisplayAlertAsync(
+                "З'єднання відсутнє",
+                "Ви вийшли з облікового запису на телефоні, " +
+                "але сервер не підтвердив видалення токена.",
+                "OK");
         }
 
         if (Window is not null)
