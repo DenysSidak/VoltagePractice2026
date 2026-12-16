@@ -65,7 +65,6 @@ public class ModbusReader
         return counter;
     }
 
-
     public static ConcurrentDictionary<string, NetworkAnalizerState> CreateEmptyStates()
     {
         var result = new ConcurrentDictionary<string, NetworkAnalizerState>();

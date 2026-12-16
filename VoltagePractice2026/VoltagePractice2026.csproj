@@ -30,4 +30,10 @@
       <ProjectReference Include="..\VoltagePractice2026.Shared\VoltagePractice2026.Shared.csproj" />
     </ItemGroup>
 
+	<ItemGroup>
+		<None Update="Simulation\EnergySimulation_TCP.ps1">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
 </Project>
