@@ -44,42 +44,63 @@
                     StrokeShape="RoundRectangle 8"
                     Padding="15">
 
-                <VerticalStackLayout Spacing="8">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                      RowSpacing="8">
 
-                    <Grid ColumnDefinitions="*,Auto">
-
-                        <Label Text="{Binding Key}"
-                               TextColor="#58AFFF"
-                               FontSize="20"
-                               FontAttributes="Bold"
-                               LineBreakMode="WordWrap"/>
+                    <Grid Grid.Row="0"
+                          ColumnDefinitions="25,*,25">
 
                         <Label Grid.Column="1"
-                               Text="›"
+                               Text="{Binding Key}"
                                TextColor="#58AFFF"
                                FontSize="26"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               VerticalOptions="Center"
+                               LineBreakMode="WordWrap"/>
+
+                        <Label Grid.Column="2"
+                               Text="›"
+                               TextColor="#58AFFF"
+                               FontSize="28"
+                               HorizontalOptions="Center"
                                VerticalOptions="Center"/>
 
                     </Grid>
 
-                    <Label Text="АКТИВНА ПОТУЖНІСТЬ"
+                    <Label Grid.Row="1"
+                           Text="АКТИВНА ПОТУЖНІСТЬ"
                            TextColor="#A0AABD"
-                           FontSize="12"
-                           HorizontalOptions="Center"/>
+                           FontSize="14"
+                           HorizontalTextAlignment="Center"
+                           Margin="0,5,0,0"/>
 
-                    <Label Text="{Binding Value.Active_Power_Total,
-                                  StringFormat='{0:F2}',
-                                  TargetNullValue='—'}"
+                    <Label Grid.Row="2"
+                   Text="{Binding Value.Active_Power_Total,
+                          StringFormat='{0:F2}',
+                          TargetNullValue='—'}"
                            TextColor="White"
-                           FontSize="28"
+                           FontSize="38"
                            FontAttributes="Bold"
-                           HorizontalOptions="Center"/>
+                           HorizontalTextAlignment="Center"/>
 
-                </VerticalStackLayout>
+                    <GraphicsView Grid.Row="3"
+                          HeightRequest="65"
+                          InputTransparent="True"
+                          HorizontalOptions="Fill"/>
+
+                    <Label Grid.Row="4"
+                           Text="Останні 60 вимірювань"
+                           TextColor="#A0AABD"
+                           FontSize="11"
+                           HorizontalTextAlignment="Center"/>
+
+                </Grid>
 
             </Border>
 
         </DataTemplate>
+
 
     </ContentPage.Resources>
 

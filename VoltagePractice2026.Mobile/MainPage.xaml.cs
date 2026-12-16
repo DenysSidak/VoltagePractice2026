@@ -1,6 +1,6 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using VoltagePractice2026.Constants;
 using VoltagePractice2026.Models;
 using VoltagePractice2026.Mobile.Services;
+using VoltagePractice2026.Mobile.Controls;
 
 namespace VoltagePractice2026.Mobile;
 
@@ -18,6 +19,8 @@ public partial class MainPage : ContentPage
     private CancellationTokenSource? cancellation;
 
     private readonly Dictionary<string, View> cards = new();
+
+    private readonly Dictionary<string, (GraphicsView View, SparklineDrawable Drawable)>powerCharts = new();
 
     private Dictionary<string, NetworkAnalyzerDto> states = new();
 
@@ -35,22 +38,31 @@ public partial class MainPage : ContentPage
     // Створення карток пристроїв
     private void InitializeDevices()
     {
-        var template =
-            (DataTemplate)Resources["DeviceCardTemplate"];
+        var template = (DataTemplate)Resources["DeviceCardTemplate"];
 
         foreach (var name in DeviceNames.All)
         {
-            var card = (View)template.CreateContent();
+            var card = (Border)template.CreateContent();
 
-            card.BindingContext =
-                new KeyValuePair<string, NetworkAnalyzerDto>(
-                    name, emptyState);
+            card.BindingContext = new KeyValuePair<string, NetworkAnalyzerDto>(name, emptyState);
 
+            // Натискання на картку
             var tap = new TapGestureRecognizer();
 
             tap.Tapped += (_, _) => ShowDetails(name);
 
             card.GestureRecognizers.Add(tap);
+
+            // Створення мініграфіка
+            var layout = (Grid)card.Content;
+
+            var chartView = layout.Children.OfType<GraphicsView>().Single();
+
+            var drawable = new SparklineDrawable();
+
+            chartView.Drawable = drawable;
+
+            powerCharts.Add(name, (chartView, drawable));
 
             cards.Add(name, card);
 
@@ -100,27 +112,22 @@ public partial class MainPage : ContentPage
     }
 
     // Цикл оновлення
-    private async Task UpdateLoopAsync(
-        CancellationToken cancellationToken)
+    private async Task UpdateLoopAsync(CancellationToken cancellationToken)
     {
         while (!cancellationToken.IsCancellationRequested)
         {
             await LoadDataAsync(cancellationToken);
 
-            await Task.Delay(
-                TimeSpan.FromSeconds(1),
-                cancellationToken);
+            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
         }
     }
 
     // Отримання показників від API
-    private async Task LoadDataAsync(
-        CancellationToken cancellationToken)
+    private async Task LoadDataAsync(CancellationToken cancellationToken)
     {
         try
         {
-            var data = await apiService
-                .GetCurrentAsync(cancellationToken);
+            var data = await apiService.GetCurrentAsync(cancellationToken);
 
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -129,8 +136,7 @@ public partial class MainPage : ContentPage
             StatusLabel.Text = "API доступний";
             StatusLabel.TextColor = Colors.LightGreen;
 
-            LastUpdateLabel.Text =
-                $"Останнє оновлення: {DateTime.Now:HH:mm:ss}";
+            LastUpdateLabel.Text = $"Останнє оновлення: {DateTime.Now:HH:mm:ss}";
 
             ErrorLabel.IsVisible = false;
         }
@@ -160,8 +166,7 @@ public partial class MainPage : ContentPage
             StatusLabel.Text = "Немає з'єднання";
             StatusLabel.TextColor = Colors.Red;
 
-            LastUpdateLabel.Text =
-                "Очікування підключення...";
+            LastUpdateLabel.Text = "Очікування підключення...";
 
             ErrorLabel.Text = ex.Message;
             ErrorLabel.IsVisible = true;
@@ -173,30 +178,32 @@ public partial class MainPage : ContentPage
     // Отримання стану конкретного пристрою
     private NetworkAnalyzerDto GetState(string device)
     {
-        return states.TryGetValue(device, out var state)
-            ? state
-            : emptyState;
+        return states.TryGetValue(device, out var state) ? state : emptyState;
     }
 
-    // Оновлення наявних карток
-    private void UpdateDevices(
-        Dictionary<string, NetworkAnalyzerDto>? data = null)
+    // Оновлення карток та графіків
+    private void UpdateDevices(Dictionary<string, NetworkAnalyzerDto>? data = null)
     {
         states = data ?? new();
 
         foreach (var card in cards)
         {
-            card.Value.BindingContext =
-                new KeyValuePair<string, NetworkAnalyzerDto>(
-                    card.Key,
-                    GetState(card.Key));
+            var state = GetState(card.Key);
+
+            card.Value.BindingContext = new KeyValuePair<string, NetworkAnalyzerDto>(card.Key, state);
+
+            // Оновлення графіка активної потужності
+            var chart = powerCharts[card.Key];
+
+            chart.Drawable.AddValue(state.Active_Power_Total);
+
+            chart.View.Invalidate();
         }
 
         // Оновлення відкритого пристрою
         if (selectedDevice != null)
         {
-            DetailsCard.BindingContext =
-                GetState(selectedDevice);
+            DetailsCard.BindingContext = GetState(selectedDevice);
         }
     }
 
@@ -220,7 +227,7 @@ public partial class MainPage : ContentPage
         await DetailsScroll.ScrollToAsync(0, 0, false);
     }
 
-    // Повернення до списку
+    // Повернення до списку пристроїв
     private void ShowDevices()
     {
         selectedDevice = null;
@@ -234,13 +241,12 @@ public partial class MainPage : ContentPage
         MainActions.IsVisible = true;
     }
 
-    private void BackButton_Clicked(
-        object sender, EventArgs e)
+    private void BackButton_Clicked(object sender, EventArgs e)
     {
         ShowDevices();
     }
 
-    // Системна кнопка Назад на Android
+    // Системна кнопка "Назад"
     protected override bool OnBackButtonPressed()
     {
         if (selectedDevice != null)
@@ -254,15 +260,13 @@ public partial class MainPage : ContentPage
     }
 
     // Відкриття історії
-    private async void HistoryButton_Clicked(
-        object sender, EventArgs e)
+    private async void HistoryButton_Clicked(object sender, EventArgs e)
     {
         await Navigation.PushModalAsync(new HistoryPage());
     }
 
     // Вихід з облікового запису
-    private async void LogoutButton_Clicked(
-        object sender, EventArgs e)
+    private async void LogoutButton_Clicked(object sender, EventArgs e)
     {
         bool result = await DisplayAlertAsync(
             "Вихід",
