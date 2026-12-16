@@ -38,7 +38,7 @@
 
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\VLTGlogo.webp" BaseSize="696,696" />
+		<MauiIcon Include="Resources\AppIcon\voltagelogo.png" BaseSize="696,696" />
 
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
