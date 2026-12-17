@@ -1,7 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using VoltagePractice2026.Models;
-
 namespace VoltagePractice2026.UserControls
 {
     public partial class NetworkAnalyzerControl : UserControl

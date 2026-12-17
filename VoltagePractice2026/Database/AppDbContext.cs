@@ -9,6 +9,8 @@ namespace VoltagePractice2026.Database
     {
         public DbSet<Measurement> Measurements { get; set; }
 
+        public DbSet<User> Users { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             var connectionString = new NpgsqlConnectionStringBuilder
@@ -17,7 +19,7 @@ namespace VoltagePractice2026.Database
                 Port = 5432,
                 Database = "voltage_db",
                 Username = "postgres",
-                Password = Environment.GetEnvironmentVariable("VOLTAGE_DB_PASSWORD")
+                Password = Environment.GetEnvironmentVariable("VOLTAGE_DB_PASSWORD", EnvironmentVariableTarget.User)
             }.ConnectionString;
 
             optionsBuilder.UseNpgsql(connectionString);

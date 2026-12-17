@@ -1,4 +1,8 @@
 <Solution>
   <Folder Name="/Элементы решения/" />
+  <Project Path="VoltagePractice2026.Mobile/VoltagePractice2026.Mobile.csproj" Id="3f5b0cf5-115f-4e4c-b575-e1b394a22e8c">
+    <Deploy Solution="Debug|*" />
+  </Project>
+  <Project Path="VoltagePractice2026.Shared/VoltagePractice2026.Shared.csproj" Id="ab78f65a-4b0c-44d9-9936-5b59ef0d3cd8" />
   <Project Path="VoltagePractice2026/VoltagePractice2026.csproj" />
 </Solution>
