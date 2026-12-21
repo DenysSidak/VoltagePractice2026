@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using VoltagePractice2026.Models;
 
 namespace VoltagePractice2026.Aggregation;
@@ -11,59 +12,13 @@ public class MinuteAggregator
 
     private Dictionary<string, Stack<double[]>> buffer = new();
 
-    // Назви параметрів та способи отримання їх значень
-    private static readonly
-        (string Name, Func<NetworkAnalizerState, double> Read)[]
-        parameters =
-    {
-        (nameof(NetworkAnalizerState.Current_A),
-            s => s.Current_A),
-
-        (nameof(NetworkAnalizerState.Current_B),
-            s => s.Current_B),
-
-        (nameof(NetworkAnalizerState.Current_C),
-            s => s.Current_C),
-
-        (nameof(NetworkAnalizerState.Voltage_A_B),
-            s => s.Voltage_A_B),
-
-        (nameof(NetworkAnalizerState.Voltage_B_C),
-            s => s.Voltage_B_C),
-
-        (nameof(NetworkAnalizerState.Voltage_C_A),
-            s => s.Voltage_C_A),
-
-        (nameof(NetworkAnalizerState.Voltage_A_N),
-            s => s.Voltage_A_N),
-
-        (nameof(NetworkAnalizerState.Voltage_B_N),
-            s => s.Voltage_B_N),
-
-        (nameof(NetworkAnalizerState.Voltage_C_N),
-            s => s.Voltage_C_N),
-
-        (nameof(NetworkAnalizerState.Active_Power_Total),
-            s => s.Active_Power_Total),
-
-        (nameof(NetworkAnalizerState.Reactive_Power_Total),
-            s => s.Reactive_Power_Total),
-
-        (nameof(NetworkAnalizerState.Apparent_Power_Total),
-            s => s.Apparent_Power_Total),
-
-        (nameof(NetworkAnalizerState.Power_Factor_Total),
-            s => s.Power_Factor_Total),
-
-        (nameof(NetworkAnalizerState.Frequency),
-            s => s.Frequency),
-
-        (nameof(NetworkAnalizerState.Active_Energy_Received_Out_OF_Load),
-            s => s.Active_Energy_Received_Out_OF_Load),
-
-        (nameof(NetworkAnalizerState.Active_Energy_Delivered_Into_Load),
-            s => s.Active_Energy_Delivered_Into_Load)
-    };
+    // Отримання параметрів за допомогою рефлексії
+    private static readonly PropertyInfo[] parameters = typeof(NetworkAnalizerState)
+            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(p => p.PropertyType == typeof(double)
+                     && p.CanRead
+                     && p.GetIndexParameters().Length == 0)
+            .ToArray();
 
     // Накопичення вимірювань
     public void AddMeasurements(IReadOnlyDictionary<string, NetworkAnalizerState> data)
@@ -79,8 +34,10 @@ public class MinuteAggregator
                     buffer[node.Key] = stack;
                 }
 
-                // Створюємо копію всіх 16 значень
-                double[] values = parameters.Select(p => p.Read(node.Value)).ToArray();
+                // Отримання значень усіх параметрів
+                double[] values = parameters
+                    .Select(p => (double)p.GetValue(node.Value)!)
+                    .ToArray();
 
                 stack.Push(values);
             }
@@ -120,7 +77,13 @@ public class MinuteAggregator
                 if (values.Length == 0)
                     continue;
 
-                double average = values.Average();
+                string parameterName = parameters[i].Name;
+
+                bool isEnergy =
+                    parameterName == nameof(NetworkAnalizerState.Active_Energy_Received_Out_OF_Load) ||
+                    parameterName == nameof(NetworkAnalizerState.Active_Energy_Delivered_Into_Load);
+
+                double value = isEnergy ? values[0] : values.Average();
 
                 measurements.Add(new Measurement
                 {
@@ -128,7 +91,7 @@ public class MinuteAggregator
 
                     ParameterName = parameters[i].Name,
 
-                    Value = average,
+                    Value = value,
 
                     RecordedAt = recordedAt
                 });
