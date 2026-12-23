@@ -34,7 +34,7 @@ public class MinuteAggregator
                     buffer[node.Key] = stack;
                 }
 
-                // Отримання значень усіх параметрів
+                // Отримання значень усіх параметрів(рефлексія)
                 double[] values = parameters
                     .Select(p => (double)p.GetValue(node.Value)!)
                     .ToArray();

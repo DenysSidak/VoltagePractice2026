@@ -14,4 +14,21 @@ namespace VoltagePractice2026.Models
 
         public DateTime RecordedAt { get; set; }
     }
+
+    public class MeasurementAggregate
+    {
+        public string DeviceName { get; set; } = "";
+
+        public string ParameterName { get; set; } = "";
+
+        public string PeriodType { get; set; } = "";
+
+        public DateTime PeriodStart { get; set; }
+
+        public double Value { get; set; }
+
+        public double MinValue { get; set; }
+
+        public double MaxValue { get; set; }
+    }
 }
