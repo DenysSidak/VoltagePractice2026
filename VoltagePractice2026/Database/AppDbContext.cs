@@ -9,6 +9,8 @@ namespace VoltagePractice2026.Database
     {
         public DbSet<Measurement> Measurements { get; set; }
 
+        public DbSet<User> Users { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             var connectionString = new NpgsqlConnectionStringBuilder
