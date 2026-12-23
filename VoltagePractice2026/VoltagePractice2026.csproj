@@ -19,6 +19,7 @@
       <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
       <PackageReference Include="OxyPlot.Wpf" Version="2.2.0" />
       <PackageReference Include="Telegram.Bot" Version="22.10.5.1" />
+	    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     </ItemGroup>
 
 </Project>

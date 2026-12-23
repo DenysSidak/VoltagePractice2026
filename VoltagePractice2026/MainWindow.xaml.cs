@@ -12,6 +12,8 @@ using VoltagePractice2026.Constants;
 using System.Diagnostics;
 using VoltagePractice2026.Database;
 
+using VoltagePractice2026.Api;
+
 namespace VoltagePractice2026
 {
     public partial class MainWindow : Window
@@ -19,6 +21,7 @@ namespace VoltagePractice2026
         private readonly ModbusPollingService pollingService = new();
         private readonly CancellationTokenSource cancellation = new();
         private readonly DispatcherTimer uiTimer = new();
+        private readonly VoltageApiService apiService = new();
         private TelegramBotService? telegramBot;
         private List<HistoryRow> graphHistory = new();
 
@@ -39,6 +42,19 @@ namespace VoltagePractice2026
             StartTelegramBot();
 
             _ = SaveMinutesAsync(cancellation.Token);
+
+            // Запуск Web API
+            try
+            {
+                await apiService.StartAsync(
+                    pollingService,
+                    cancellation.Token);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Помилка запуску API: " + ex.Message);
+            }
 
             // Запуск Modbus-сервісу
             await pollingService.StartAsync(
@@ -72,10 +88,20 @@ namespace VoltagePractice2026
                 CapacitorAnalyzer.DisplayState = capacitorState;
         }
 
-        private void MainWindow_Closed(object? sender, EventArgs e)
+        private async void MainWindow_Closed(object? sender, EventArgs e)
         {
             uiTimer.Stop();
+
             cancellation.Cancel();
+
+            try
+            {
+                await apiService.StopAsync();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.Message);
+            }
         }
 
         private void HistoryButton_Click(object sender, RoutedEventArgs e)
