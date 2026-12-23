@@ -12,6 +12,8 @@ using VoltagePractice2026.Constants;
 using System.Diagnostics;
 using VoltagePractice2026.Database;
 
+using VoltagePractice2026.Api;
+
 namespace VoltagePractice2026
 {
     public partial class MainWindow : Window
@@ -19,6 +21,7 @@ namespace VoltagePractice2026
         private readonly ModbusPollingService pollingService = new();
         private readonly CancellationTokenSource cancellation = new();
         private readonly DispatcherTimer uiTimer = new();
+        private readonly VoltageApiService apiService = new();
         private TelegramBotService? telegramBot;
         private List<HistoryRow> graphHistory = new();
 
@@ -40,13 +43,35 @@ namespace VoltagePractice2026
 
             _ = SaveMinutesAsync(cancellation.Token);
 
+            // Запуск Web API
+            try
+            {
+                await apiService.StartAsync(
+                    pollingService,
+                    cancellation.Token);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Помилка запуску API: " + ex.Message);
+            }
+
             // Запуск Modbus-сервісу
-            await pollingService.StartAsync(
-                App.PlcIp,
-                502,
-                1,
-                TimeSpan.FromSeconds(1),
-                cancellation.Token);
+            await Task.WhenAll(
+                pollingService.StartAsync(
+                    "127.0.0.1",
+                    502,
+                    1,
+                    TimeSpan.FromSeconds(1),
+                    cancellation.Token),
+
+                pollingService.StartCounterTestAsync(
+                    "192.168.1.101",
+                    502,
+                    1,
+                    TimeSpan.FromSeconds(1),
+                    cancellation.Token)
+            );
         }
 
         private void UpdateControls(object? sender, EventArgs e)
@@ -72,10 +97,20 @@ namespace VoltagePractice2026
                 CapacitorAnalyzer.DisplayState = capacitorState;
         }
 
-        private void MainWindow_Closed(object? sender, EventArgs e)
+        private async void MainWindow_Closed(object? sender, EventArgs e)
         {
             uiTimer.Stop();
+
             cancellation.Cancel();
+
+            try
+            {
+                await apiService.StopAsync();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.Message);
+            }
         }
 
         private void HistoryButton_Click(object sender, RoutedEventArgs e)
@@ -191,6 +226,15 @@ namespace VoltagePractice2026
             settingsWindow.ShowDialog();
         }
 
+        private void UsersButton_Click(object sender, RoutedEventArgs e)
+        {
+            var window = new UsersWindow
+            {
+                Owner = this
+            };
+
+            window.ShowDialog();
+        }
 
         private async Task SaveMinutesAsync(CancellationToken cancellationToken)
         {
@@ -204,8 +248,7 @@ namespace VoltagePractice2026
 
             try
             {
-                while (await timer.WaitForNextTickAsync(
-                    cancellationToken).ConfigureAwait(false))
+                while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
                 {
                     // Отримання середніх показників
                     var measurements = pollingService.Aggregator.DrainAverages();

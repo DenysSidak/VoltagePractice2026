@@ -72,6 +72,94 @@
                     </StackPanel>
 
                     <StackPanel Margin="0,0,20,0">
+                        <TextBlock Text="Період"/>
+
+                        <ComboBox x:Name="PeriodFilter"
+                                  Width="150"
+                                  Height="30"
+                                  SelectedIndex="0"
+                                  SelectionChanged="PeriodFilter_SelectionChanged">
+
+                            <ComboBoxItem Content="Хвилина"/>
+                            <ComboBoxItem Content="Година"/>
+                            <ComboBoxItem Content="Доба"/>
+
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,20,0">
+
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=PeriodFilter}"
+                                                 Value="2">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+
+                            </Style>
+                        </StackPanel.Style>
+
+                        <TextBlock Text="Дата до"/>
+
+                        <DatePicker x:Name="HistoryEndDate"
+                                    Width="150"
+                                    Height="30"/>
+
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,20,0">
+
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+
+                                <Style.Triggers>
+
+                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=PeriodFilter}"
+                                                 Value="1">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+
+                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=PeriodFilter}"
+                                                 Value="2">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+
+                        <TextBlock Text="Показники"/>
+
+                        <StackPanel Orientation="Horizontal">
+
+                            <ToggleButton x:Name="MinimumButton"
+                                          Content="Мінімум"
+                                          Width="100"
+                                          Height="30"
+                                          Margin="0,0,10,0"
+                                          Background="#303B4C"
+                                          Foreground="White"
+                                          Cursor="Hand"
+                                          Click="StatisticButton_Click"/>
+
+                            <ToggleButton x:Name="MaximumButton"
+                                          Content="Максимум"
+                                          Width="100"
+                                          Height="30"
+                                          Background="#303B4C"
+                                          Foreground="White"
+                                          Cursor="Hand"
+                                          Click="StatisticButton_Click"/>
+
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,20,0">
 
                         <TextBlock Text="Таблиця"/>
 

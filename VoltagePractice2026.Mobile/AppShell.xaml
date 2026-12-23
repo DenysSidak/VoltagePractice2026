@@ -1,0 +1,11 @@
+<Shell
+    x:Class="VoltagePractice2026.Mobile.AppShell"
+    xmlns:local="clr-namespace:VoltagePractice2026.Mobile"
+    Title="VoltagePractice2026.Mobile">
+
+    <ShellContent
+        Title="Home"
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="MainPage" />
+
+</Shell>

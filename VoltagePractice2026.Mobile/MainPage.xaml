@@ -1,0 +1,371 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="VoltagePractice2026.Mobile.MainPage"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="#111111">
+
+    <ContentPage.Resources>
+
+        <Style x:Key="SectionTitle" TargetType="Label">
+            <Setter Property="TextColor" Value="#58AFFF"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+            <Setter Property="Margin" Value="0,10,0,3"/>
+        </Style>
+
+        <Style x:Key="ParameterLabel" TargetType="Label">
+            <Setter Property="TextColor" Value="White"/>
+            <Setter Property="FontSize" Value="15"/>
+        </Style>
+
+        <Style x:Key="ParameterValue" TargetType="Label">
+            <Setter Property="TextColor" Value="White"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="HorizontalTextAlignment"
+                    Value="Center"/>
+        </Style>
+
+        <Style x:Key="MainButton" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#303B4C"/>
+            <Setter Property="TextColor" Value="White"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="HeightRequest" Value="45"/>
+        </Style>
+
+        <DataTemplate x:Key="DeviceCardTemplate">
+
+            <Border BackgroundColor="#171D29"
+                    Stroke="#303B4C"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="15">
+
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                      RowSpacing="8">
+
+                    <Grid Grid.Row="0"
+                          ColumnDefinitions="25,*,25">
+
+                        <Label Grid.Column="1"
+                               Text="{Binding Key}"
+                               TextColor="#58AFFF"
+                               FontSize="26"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               VerticalOptions="Center"
+                               LineBreakMode="WordWrap"/>
+
+                        <Label Grid.Column="2"
+                               Text="›"
+                               TextColor="#58AFFF"
+                               FontSize="28"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+
+                    </Grid>
+
+                    <Label Grid.Row="1"
+                           Text="АКТИВНА ПОТУЖНІСТЬ"
+                           TextColor="#A0AABD"
+                           FontSize="14"
+                           HorizontalTextAlignment="Center"
+                           Margin="0,5,0,0"/>
+
+                    <Label Grid.Row="2"
+                   Text="{Binding Value.Active_Power_Total,
+                          StringFormat='{0:F2}',
+                          TargetNullValue='—'}"
+                           TextColor="White"
+                           FontSize="38"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"/>
+
+                    <GraphicsView Grid.Row="3"
+                          HeightRequest="65"
+                          InputTransparent="True"
+                          HorizontalOptions="Fill"/>
+
+                    <Label Grid.Row="4"
+                           Text="Останні 60 вимірювань"
+                           TextColor="#A0AABD"
+                           FontSize="11"
+                           HorizontalTextAlignment="Center"/>
+
+                </Grid>
+
+            </Border>
+
+        </DataTemplate>
+
+
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*"
+          Padding="15,10"
+          RowSpacing="15">
+
+        <VerticalStackLayout Grid.Row="0"
+                             Spacing="10">
+
+            <Label Text="Voltage Monitor"
+                   TextColor="#58AFFF"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"/>
+
+            <Label x:Name="StatusLabel"
+                   Text="Не підключено"
+                   TextColor="Orange"
+                   FontSize="14"
+                   HorizontalOptions="Center"/>
+
+            <Label x:Name="LastUpdateLabel"
+                   Text="Очікування даних..."
+                   TextColor="#A0AABD"
+                   FontSize="12"
+                   HorizontalOptions="Center"/>
+
+            <Grid x:Name="MainActions"
+                  ColumnDefinitions="*,*"
+                  ColumnSpacing="10">
+
+                <Button Grid.Column="0"
+                        Text="Історія"
+                        Style="{StaticResource MainButton}"
+                        Clicked="HistoryButton_Clicked"/>
+
+                <Button Grid.Column="1"
+                        x:Name="LogoutButton"
+                        Text="Вийти"
+                        Style="{StaticResource MainButton}"
+                        BackgroundColor="#693438"
+                        Clicked="LogoutButton_Clicked"/>
+
+            </Grid>
+
+            <Button x:Name="BackButton"
+                    Text="← До списку пристроїв"
+                    Style="{StaticResource MainButton}"
+                    IsVisible="False"
+                    Clicked="BackButton_Clicked"/>
+
+            <Label x:Name="ErrorLabel"
+                   TextColor="#FF7070"
+                   FontSize="12"
+                   IsVisible="False"/>
+
+        </VerticalStackLayout>
+
+        <ScrollView x:Name="DevicesScroll"
+                    Grid.Row="1">
+
+            <VerticalStackLayout x:Name="DevicesList"
+                                 Spacing="12"/>
+
+        </ScrollView>
+
+        <ScrollView x:Name="DetailsScroll"
+                    Grid.Row="1"
+                    IsVisible="False">
+
+            <Border x:Name="DetailsCard"
+                    BackgroundColor="#171D29"
+                    Stroke="#303B4C"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="15">
+
+                <VerticalStackLayout Spacing="5">
+
+                    <Label x:Name="DetailsTitle"
+                           TextColor="#58AFFF"
+                           FontSize="24"
+                           FontAttributes="Bold"/>
+
+                    <Label Text="АКТИВНА ПОТУЖНІСТЬ"
+                           TextColor="#A0AABD"
+                           FontSize="12"
+                           HorizontalOptions="Center"/>
+
+                    <Label Text="{Binding Active_Power_Total,
+                                  StringFormat='{0:F2}',
+                                  TargetNullValue='—'}"
+                           TextColor="White"
+                           FontSize="32"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"/>
+
+                    <BoxView HeightRequest="1"
+                             Color="#303B4C"
+                             Margin="0,5"/>
+
+                    <Label Text="СТРУМ (А)"
+                           Style="{StaticResource SectionTitle}"/>
+
+                    <Grid ColumnDefinitions="*,*"
+                          RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="5">
+
+                        <Label Grid.Row="0" Text="A:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="0" Grid.Column="1"
+                               Text="{Binding Current_A, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                        <Label Grid.Row="1" Text="B:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="1" Grid.Column="1"
+                               Text="{Binding Current_B, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                        <Label Grid.Row="2" Text="C:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="2" Grid.Column="1"
+                               Text="{Binding Current_C, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                    </Grid>
+
+                    <Label Text="ФАЗНА НАПРУГА (В)"
+                           Style="{StaticResource SectionTitle}"/>
+
+                    <Grid ColumnDefinitions="*,*"
+                          RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="5">
+
+                        <Label Grid.Row="0" Text="A-N:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="0" Grid.Column="1"
+                               Text="{Binding Voltage_A_N, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                        <Label Grid.Row="1" Text="B-N:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="1" Grid.Column="1"
+                               Text="{Binding Voltage_B_N, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                        <Label Grid.Row="2" Text="C-N:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="2" Grid.Column="1"
+                               Text="{Binding Voltage_C_N, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                    </Grid>
+
+                    <Label Text="МІЖФАЗНА НАПРУГА (В)"
+                           Style="{StaticResource SectionTitle}"/>
+
+                    <Grid ColumnDefinitions="*,*"
+                          RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="5">
+
+                        <Label Grid.Row="0" Text="A-B:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="0" Grid.Column="1"
+                               Text="{Binding Voltage_A_B, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                        <Label Grid.Row="1" Text="B-C:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="1" Grid.Column="1"
+                               Text="{Binding Voltage_B_C, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                        <Label Grid.Row="2" Text="C-A:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="2" Grid.Column="1"
+                               Text="{Binding Voltage_C_A, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                    </Grid>
+
+                    <Label Text="ПОТУЖНІСТЬ"
+                           Style="{StaticResource SectionTitle}"/>
+
+                    <Grid ColumnDefinitions="*,*"
+                          RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="5">
+
+                        <Label Grid.Row="0" Text="Реактивна:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="0" Grid.Column="1"
+                               Text="{Binding Reactive_Power_Total, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                        <Label Grid.Row="1" Text="Повна:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="1" Grid.Column="1"
+                               Text="{Binding Apparent_Power_Total, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                        <Label Grid.Row="2" Text="Коефіцієнт:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="2" Grid.Column="1"
+                               Text="{Binding Power_Factor_Total, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                    </Grid>
+
+                    <Label Text="ЧАСТОТА (Гц)"
+                           Style="{StaticResource SectionTitle}"/>
+
+                    <Grid ColumnDefinitions="*,*">
+
+                        <Label Text="Частота:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Column="1"
+                               Text="{Binding Frequency, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                    </Grid>
+
+                    <Label Text="ЕНЕРГІЯ"
+                           Style="{StaticResource SectionTitle}"/>
+
+                    <Grid ColumnDefinitions="*,*"
+                          RowDefinitions="Auto,Auto"
+                          RowSpacing="5">
+
+                        <Label Grid.Row="0" Text="Отримана:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="0" Grid.Column="1"
+                               Text="{Binding Active_Energy_Received_Out_OF_Load, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                        <Label Grid.Row="1" Text="Віддана:"
+                               Style="{StaticResource ParameterLabel}"/>
+
+                        <Label Grid.Row="1" Grid.Column="1"
+                               Text="{Binding Active_Energy_Delivered_Into_Load, StringFormat='{0:F2}', TargetNullValue='—'}"
+                               Style="{StaticResource ParameterValue}"/>
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </ScrollView>
+
+    </Grid>
+
+</ContentPage>

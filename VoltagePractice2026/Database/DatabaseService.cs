@@ -5,111 +5,201 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VoltagePractice2026.Models;
 using System.Threading;
+using System.Reflection;
 
-namespace VoltagePractice2026.Database
+namespace VoltagePractice2026.Database;
+
+internal class DatabaseService
 {
-    internal class DatabaseService
+    private static readonly Dictionary<string, PropertyInfo> historyParameters = typeof(NetworkAnalyzerDto)
+            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(p => p.PropertyType == typeof(double?) && p.CanWrite)
+            .ToDictionary(p => p.Name);
+
+    public async Task<List<Measurement>> ReadAsync()
     {
-        public async Task<List<Measurement>> ReadAsync()
-        {
-            await using var db = new AppDbContext();
+        await using var db = new AppDbContext();
 
-            return await db.Measurements
-                .AsNoTracking()
-                .OrderByDescending(m => m.RecordedAt)
-                .Take(100)
-                .ToListAsync();
-        }
+        return await db.Measurements
+            .AsNoTracking()
+            .OrderByDescending(m => m.RecordedAt)
+            .Take(100)
+            .ToListAsync();
+    }
 
-        public async Task<List<HistoryRow>> ReadHistoryAsync(DateTime date, string[] deviceNames)
-        {
-            await using var db = new AppDbContext();
+    // Щохвилинна історія
+    public async Task<List<HistoryRow>> ReadHistoryAsync(DateTime date, string[] deviceNames)
+    {
+        if (deviceNames.Length == 0)
+            return new();
 
-            // Початок і кінець вибраного дня
-            DateTime start = date.Date.ToUniversalTime();
-            DateTime end = date.Date.AddDays(1).ToUniversalTime();
+        await using var db = new AppDbContext();
 
-            // Фільтрація записів за датою
-            var query = db.Measurements.AsNoTracking().Where(m => m.RecordedAt >= start && m.RecordedAt < end);
+        var query = QueryDay(db, date, deviceNames);
 
-            // Фільтрація за вибраним пристроєм
-            if (deviceNames.Length == 0)
+        // Вибираємо останні 500 груп вимірювань
+        var latest = query
+            .Select(m => new { m.DeviceName, m.RecordedAt })
+            .Distinct()
+            .OrderByDescending(m => m.RecordedAt)
+            .ThenBy(m => m.DeviceName)
+            .Take(500);
+
+        var records = await query.Join(
+            latest,
+            m => new { m.DeviceName, m.RecordedAt },
+            key => key,
+            (m, key) => m)
+            .ToListAsync();
+
+        return records
+            .GroupBy(m => new { m.DeviceName, m.RecordedAt })
+            .Select(g =>
             {
-                return new List<HistoryRow>();
-            }
-            //Перевірка чи є назва пристрою з бд у масиві вибраних пристроїв
-            query = query.Where(m => deviceNames.Contains(m.DeviceName));
-
-            // Групування показників за пристроєм та часом
-            return await query.GroupBy(m => new
-                {
-                    m.DeviceName,
-                    m.RecordedAt
-                })
-                .Select(g => new HistoryRow
+                var row = new HistoryRow
                 {
                     DeviceName = g.Key.DeviceName,
-                    RecordedAt = g.Key.RecordedAt,
+                    RecordedAt = g.Key.RecordedAt
+                };
 
-                    Current_A = g.Max(m => m.ParameterName == "Current_A" ? (double?)m.Value : null),
+                FillRow(row, g);
 
-                    Current_B = g.Max(m => m.ParameterName == "Current_B" ? (double?)m.Value : null),
+                return row;
+            }).OrderByDescending(m => m.RecordedAt).ThenBy(m => m.DeviceName).ToList();
+    }
 
-                    Current_C = g.Max(m => m.ParameterName == "Current_C" ? (double?)m.Value : null),
+    // Годинна та денна історія
+    public async Task<List<AggregatedHistoryRow>> ReadAggregatedHistoryAsync(
+        DateTime fromDate,
+        DateTime toDate,
+        string[] deviceNames,
+        HistoryPeriod period)
+    {
+        if (toDate.Date < fromDate.Date)
+            throw new ArgumentException("Некоректний період");
 
-                    Voltage_A_B = g.Max(m => m.ParameterName == "Voltage_A_B" ? (double?)m.Value : null),
+        if (period != HistoryPeriod.Hour && period != HistoryPeriod.Day)
+            throw new ArgumentException("Невідомий тип періоду");
 
-                    Voltage_B_C = g.Max(m => m.ParameterName == "Voltage_B_C" ? (double?)m.Value : null),
+        var result = new List<AggregatedHistoryRow>();
 
-                    Voltage_C_A = g.Max(m => m.ParameterName == "Voltage_C_A" ? (double?)m.Value : null),
+        if (deviceNames.Length == 0)
+            return result;
 
-                    Voltage_A_N = g.Max(m => m.ParameterName == "Voltage_A_N" ? (double?)m.Value : null),
+        await using var db = new AppDbContext();
 
-                    Voltage_B_N = g.Max(m => m.ParameterName == "Voltage_B_N" ? (double?)m.Value : null),
-
-                    Voltage_C_N = g.Max(m => m.ParameterName == "Voltage_C_N" ? (double?)m.Value : null),
-
-                    Active_Power_Total = g.Max(m => m.ParameterName == "Active_Power_Total" ? (double?)m.Value : null),
-
-                    Reactive_Power_Total = g.Max(m => m.ParameterName == "Reactive_Power_Total" ? (double?)m.Value : null),
-
-                    Apparent_Power_Total = g.Max(m => m.ParameterName == "Apparent_Power_Total" ? (double?)m.Value : null),
-
-                    Power_Factor_Total = g.Max(m => m.ParameterName == "Power_Factor_Total" ? (double?)m.Value : null),
-
-                    Frequency = g.Max(m => m.ParameterName == "Frequency" ? (double?)m.Value : null),
-
-                    Active_Energy_Received_Out_OF_Load = g.Max(m => m.ParameterName == "Active_Energy_Received_Out_OF_Load" ? (double?)m.Value : null),
-
-                    Active_Energy_Delivered_Into_Load = g.Max(m => m.ParameterName == "Active_Energy_Delivered_Into_Load" ? (double?)m.Value : null)
-                })
-
-                // Сортування від нових записів до старих
-                .OrderByDescending(m => m.RecordedAt)
-                .ThenBy(m => m.DeviceName)
-
-                // Обмеження кількості рядків
-                .Take(500)
-
-                // Виконання LINQ-запиту
-                .ToListAsync();
-        }
-
-        public async Task WriteAsync(IEnumerable<Measurement> measurements,CancellationToken cancellationToken = default)
+        for (DateTime day = fromDate.Date;
+             day <= toDate.Date;
+             day = day.AddDays(1))
         {
-            await using var db = new AppDbContext();
+            var records = await QueryDay(db, day, deviceNames).ToListAsync();
 
-            var rows = measurements.Select(m => new Measurement
+            var groups = records.Where(m => double.IsFinite(m.Value)).GroupBy(m => new
+                {
+                    m.DeviceName,
+                    RecordedAt = period == HistoryPeriod.Hour
+                        ? GetHourStart(m.RecordedAt)
+                        : DayStart(day)
+                });
+
+            foreach (var group in groups)
             {
-                DeviceName = m.DeviceName,
-                ParameterName = m.ParameterName,
-                Value = m.Value,
-                RecordedAt = m.RecordedAt
-            });
+                var row = new AggregatedHistoryRow
+                {
+                    DeviceName = group.Key.DeviceName,
+                    RecordedAt = group.Key.RecordedAt
+                };
 
-            db.Measurements.AddRange(rows);
+                FillRow(row, group);
 
-            await db.SaveChangesAsync(cancellationToken);
+                result.Add(row);
+            }
         }
+
+        return result
+            .OrderByDescending(m => m.RecordedAt)
+            .ThenBy(m => m.DeviceName)
+            .ToList();
+    }
+
+    // Заповнення моделей через рефлексію
+    private static void FillRow(HistoryRow row, IEnumerable<Measurement> records)
+    {
+        foreach (var parameter in records.GroupBy(m => m.ParameterName))
+        {
+            if (!historyParameters.TryGetValue(parameter.Key, out var property))
+                continue;
+
+            if (row is AggregatedHistoryRow aggregated)
+            {
+                double value = IsEnergy(parameter.Key)
+                    ? parameter.MaxBy(m => m.RecordedAt)!.Value
+                    : parameter.Average(m => m.Value);
+
+                property.SetValue(row, value);
+
+                property.SetValue(aggregated.Minimum, parameter.Min(m => m.Value));
+
+                property.SetValue(aggregated.Maximum, parameter.Max(m => m.Value));
+            }
+            else
+            {
+                property.SetValue(row, parameter.Max(m => m.Value));
+            }
+        }
+    }
+
+    // Фільтрація вимірювань за днем та пристроями
+    private static IQueryable<Measurement> QueryDay(AppDbContext db, DateTime date, string[] deviceNames)
+    {
+        DateTime start = DayStart(date);
+
+        DateTime end = DayStart(date.AddDays(1));
+
+        return db.Measurements
+            .AsNoTracking()
+            .Where(m => m.RecordedAt >= start &&
+                        m.RecordedAt < end &&
+                        deviceNames.Contains(m.DeviceName));
+    }
+
+    // Перевірка параметрів енергії
+    private static bool IsEnergy(string name)
+    {
+        return name == nameof(NetworkAnalyzerDto.Active_Energy_Received_Out_OF_Load) || name == nameof(NetworkAnalyzerDto.Active_Energy_Delivered_Into_Load);
+    }
+
+    // Початок дня
+    private static DateTime DayStart(DateTime date)
+    {
+        return DateTime.SpecifyKind(date.Date, DateTimeKind.Local).ToUniversalTime();
+    }
+
+    // Початок години
+    private static DateTime GetHourStart(DateTime recordedAt)
+    {
+        DateTime utc = recordedAt.ToUniversalTime();
+
+        return new DateTime(
+            utc.Year, utc.Month, utc.Day,
+            utc.Hour, 0, 0, DateTimeKind.Utc);
+    }
+
+    // Запис у PostgreSQL
+    public async Task WriteAsync(IEnumerable<Measurement> measurements, CancellationToken cancellationToken = default)
+    {
+        await using var db = new AppDbContext();
+
+        var rows = measurements.Select(m => new Measurement
+        {
+            DeviceName = m.DeviceName,
+            ParameterName = m.ParameterName,
+            Value = m.Value,
+            RecordedAt = m.RecordedAt
+        });
+
+        db.Measurements.AddRange(rows);
+
+        await db.SaveChangesAsync(cancellationToken);
     }
 }
