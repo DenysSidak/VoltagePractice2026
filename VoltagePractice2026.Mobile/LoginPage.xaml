@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="VoltagePractice2026.Mobile.LoginPage"
+    BackgroundColor="#111111"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+
+        <VerticalStackLayout Padding="25"
+                             Spacing="20"
+                             VerticalOptions="Center"
+                             MinimumHeightRequest="500">
+
+            <Label Text="⚡"
+                   TextColor="#58AFFF"
+                   FontSize="45"
+                   HorizontalOptions="Center"/>
+
+            <Label Text="Voltage Monitor"
+                   TextColor="#58AFFF"
+                   FontSize="30"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"/>
+
+            <Label Text="Система моніторингу електроенергії"
+                   TextColor="#A0AABD"
+                   FontSize="13"
+                   HorizontalTextAlignment="Center"/>
+
+            <Border BackgroundColor="#171D29"
+                    Stroke="#303B4C"
+                    StrokeThickness="1"
+                    Padding="20">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Вхід в систему"
+                           TextColor="White"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           Margin="0,0,0,10"/>
+
+                    <Label Text="Логін"
+                           TextColor="#A0AABD"
+                           FontSize="14"/>
+
+                    <Border BackgroundColor="#111111"
+                            Stroke="#303B4C"
+                            Padding="10,0"
+                            StrokeShape="RoundRectangle 8">
+
+                        <Entry x:Name="UsernameEntry"
+                               Placeholder="Введіть логін"
+                               PlaceholderColor="#788394"
+                               TextColor="White"
+                               FontSize="15"
+                               MaxLength="100"
+                               IsSpellCheckEnabled="False"
+                               IsTextPredictionEnabled="False"/>
+
+                    </Border>
+
+                    <Label Text="Пароль"
+                           TextColor="#A0AABD"
+                           FontSize="14"/>
+
+                    <Border BackgroundColor="#111111"
+                            Stroke="#303B4C"
+                            Padding="10,0"
+                            StrokeShape="RoundRectangle 8">
+
+                        <Entry x:Name="PasswordEntry"
+                               Placeholder="Введіть пароль"
+                               PlaceholderColor="#788394"
+                               TextColor="White"
+                               IsPassword="True"
+                               MaxLength="128"
+                               FontSize="15"/>
+
+                    </Border>
+
+                    <Button x:Name="LoginButton"
+                            Text="Увійти"
+                            TextColor="White"
+                            BackgroundColor="#303B4C"
+                            CornerRadius="8"
+                            FontSize="16"
+                            HeightRequest="48"
+                            Margin="0,10,0,0"
+                            Clicked="LoginButton_Clicked"/>
+
+                    <ActivityIndicator
+                        x:Name="LoadingIndicator"
+                        Color="#58AFFF"
+                        IsVisible="False"
+                        IsRunning="False"/>
+
+                    <Label x:Name="ErrorLabel"
+                           TextColor="#FF7070"
+                           FontSize="13"
+                           IsVisible="False"
+                           HorizontalTextAlignment="Center"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <Label Text="Voltage Monitor © 2026"
+                   TextColor="#788394"
+                   FontSize="12"
+                   HorizontalOptions="Center"/>
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

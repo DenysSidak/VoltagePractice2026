@@ -8,7 +8,6 @@ using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
 using VoltagePractice2026.Constants;
-using VoltagePractice2026.Constants;
 
 namespace VoltagePractice2026.Telegram
 {
